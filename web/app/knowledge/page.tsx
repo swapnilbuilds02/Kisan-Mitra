@@ -23,41 +23,41 @@ export default function KnowledgePage() {
     <main className="min-h-screen flex flex-col">
       <Header />
 
-      <section className="py-24 bg-gradient-hero relative overflow-hidden">
+      <section className="py-24 gradient-hero relative overflow-hidden">
         <div className="absolute inset-0 opacity-20" aria-hidden="true">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full text-[#34785A]">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full text-agricultural-green">
             <path d="M0 100 C 20 0 50 0 100 100 V 100 Z" />
           </svg>
         </div>
-        <div className="container mx-auto px-4 text-center position-relative">
-          <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#34785A]/20 text-[#C5A451] text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
+        <div className="container mx-auto px-6 text-center position-relative">
+          <span className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-agricultural-green/20 text-harvest-gold text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
             Kisan Mitra AI
           </span>
-          <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Knowledge Centre</h1>
-          <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
+          <h1 className="text-white font-extrabold text-4xl md\:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Knowledge Centre</h1>
+          <p className="text-white/90 text-lg max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Practical farming knowledge, crop guides, and best practices to help you grow better.
           </p>
         </div>
       </section>
 
-      <section className="py-20 bg-[#FFFFFF]">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="grid md\:grid-cols-4 gap-6 mb-12">
             {categories.map((cat) => (
-              <div key={cat.name} className="bg-[#F7F7F2] border border-[#d5e2d5] rounded-xl p-8 animate-fade-in-up">
-                <h3 className="text-[#202923] font-bold text-lg mb-2">{cat.name}</h3>
-                <div className="text-2xl font-extrabold text-[#174C38] mb-2">{cat.count}</div>
-                <p className="text-[#526e5a] text-sm">{cat.description}</p>
+              <div key={cat.name} className="bg-warm-ivory border border-text-muted rounded-xl p-8 animate-fade-in-up">
+                <h3 className="text-deep-charcoal font-bold text-lg mb-2">{cat.name}</h3>
+                <div className="text-2xl font-extrabold text-deep-forest mb-2">{cat.count}</div>
+                <p className="text-text-muted text-sm">{cat.description}</p>
               </div>
             ))}
           </div>
-          <h2 className="text-[#202923] font-bold text-2xl mb-6">Featured Articles</h2>
-          <div className="grid md:grid-cols-3 gap-6">
+          <h2 className="text-deep-charcoal font-bold text-2xl mb-6">Featured Articles</h2>
+          <div className="grid md\:grid-cols-3 gap-6">
             {articles.map((article) => (
-              <div key={article.title} className="bg-[#F7F7F2] border border-[#d5e2d5] rounded-xl p-6 hover:shadow-md transition-shadow group animate-fade-in-up">
-                <span className="text-[10px] font-bold text-[#34785A] uppercase tracking-wider mb-2 block">{article.category}</span>
-                <h3 className="text-[#202923] font-bold text-lg mb-2">{article.title}</h3>
-                <span className="text-[#526e5a] text-xs">{article.readTime}</span>
+              <div key={article.title} className="bg-warm-ivory border border-text-muted rounded-xl p-6 hover:shadow-md transition-shadow group animate-fade-in-up">
+                <span className="text-xs font-bold text-agricultural-green uppercase tracking-wider mb-2 block">{article.category}</span>
+                <h3 className="text-deep-charcoal font-bold text-lg mb-2">{article.title}</h3>
+                <span className="text-text-muted text-xs">{article.readTime}</span>
               </div>
             ))}
           </div>
