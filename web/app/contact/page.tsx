@@ -7,10 +7,18 @@ export default function ContactPage() {
     <main className="min-h-screen flex flex-col">
       <Header />
 
-      <section className="py-24 bg-[#174C38]">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-5xl mb-6 leading-tight">Contact Us</h1>
-          <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-3xl mx-auto">
+      <section className="py-24 bg-gradient-hero relative overflow-hidden">
+        <div className="absolute inset-0 opacity-20" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full text-[#34785A]">
+            <path d="M0 100 C 20 0 50 0 100 100 V 100 Z" />
+          </svg>
+        </div>
+        <div className="container mx-auto px-4 text-center position-relative">
+          <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#34785A]/20 text-[#C5A451] text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
+            Kisan Mitra AI
+          </span>
+          <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Contact Us</h1>
+          <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Have questions about Kisan Mitra AI? We'd love to hear from you.
           </p>
         </div>
@@ -19,7 +27,7 @@ export default function ContactPage() {
       <section className="py-20 bg-[#FFFFFF]">
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 gap-12">
-            <div className="space-y-8">
+            <div className="space-y-8 animate-fade-in-up animate-delay-100">
               <div>
                 <h2 className="text-[#202923] font-bold text-3xl mb-6">Get in touch</h2>
                 <p className="text-[#526e5a] text-lg mb-6">
@@ -62,7 +70,7 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
-            <div className="bg-[#F7F7F2] border border-[#d5e2d5] rounded-xl p-8">
+            <div className="bg-[#F7F7F2] border border-[#d5e2d5] rounded-xl p-8 animate-fade-in-up animate-delay-200">
               <form className="space-y-4">
                 <div>
                   <label className="block text-[#202923] font-medium text-sm mb-2">Your Name</label>
@@ -76,7 +84,7 @@ export default function ContactPage() {
                   <label className="block text-[#202923] font-medium text-sm mb-2">Message</label>
                   <textarea rows={4} className="w-full px-4 py-3 bg-[#FFFFFF] border border-[#b9cbbd] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#174C38]" required></textarea>
                 </div>
-                <button type="submit" className="w-full bg-[#174C38] text-[#FFFFFF] font-bold py-3 rounded-lg text-lg hover:bg-[#0e3528] transition-colors">Send Message</button>
+                <button type="submit" className="w-full bg-[#174C38] text-[#FFFFFF] font-bold py-3 rounded-lg text-lg hover:bg-[#0e3528] transition-all shadow-lg hover:shadow-glow">Send Message</button>
               </form>
             </div>
           </div>

@@ -40,10 +40,18 @@ export default function FeaturesPage() {
     <main className="min-h-screen flex flex-col">
       <Header />
 
-      <section className="py-24 bg-[#174C38]">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-5xl mb-6 leading-tight">Features</h1>
-          <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-3xl mx-auto">
+      <section className="py-24 bg-gradient-hero relative overflow-hidden">
+        <div className="absolute inset-0 opacity-20" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full text-[#34785A]">
+            <path d="M0 100 C 20 0 50 0 100 100 V 100 Z" />
+          </svg>
+        </div>
+        <div className="container mx-auto px-4 text-center position-relative">
+          <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#34785A]/20 text-[#C5A451] text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
+            Kisan Mitra AI
+          </span>
+          <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Features</h1>
+          <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Everything you need to manage your farm smarter. From plot registration to harvest planning, Kisan Mitra AI puts intelligent farming tools in your hands.
           </p>
         </div>
@@ -53,9 +61,9 @@ export default function FeaturesPage() {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-3 gap-6">
             {features.map((feature, idx) => (
-              <div key={idx} className="bg-[#F7F7F2] border border-[#d5e2d5] rounded-xl p-8 hover:shadow-md transition-shadow">
-                <div className="w-12 h-12 bg-[#174C38]/10 rounded-lg flex items-center justify-center mb-6">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-[#174C38]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div key={idx} className="feature-card card-premium p-8 animate-fade-in-up" style={{ animationDelay: `${idx * 100}ms` }}>
+                <div className="w-12 h-12 bg-[#174C38]/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-[#174C38] transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-[#174C38] group-hover:text-[#FFFFFF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
                   </svg>
                 </div>
@@ -72,7 +80,7 @@ export default function FeaturesPage() {
           <div className="max-w-2xl mx-auto text-center">
             <h2 className="text-[#202923] font-extrabold text-3xl mb-6">Ready to start?</h2>
             <p className="text-[#526e5a] text-lg mb-8">Join thousands of farmers using Kisan Mitra AI to grow better crops.</p>
-            <Link href="/farmer-services" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#174C38] text-[#FFFFFF] font-bold rounded-xl text-lg hover:bg-[#0e3528] transition-colors">
+            <Link href="/farmer-services" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#174C38] text-[#FFFFFF] font-bold rounded-xl text-lg hover:bg-[#0e3528] transition-all shadow-lg hover:shadow-glow">
               Get Started
             </Link>
           </div>

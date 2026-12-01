@@ -6,10 +6,18 @@ export default function TermsPage() {
     <main className="min-h-screen flex flex-col">
       <Header />
 
-      <section className="py-24 bg-[#174C38]">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-5xl mb-6 leading-tight">Terms and Conditions</h1>
-          <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-3xl mx-auto">
+      <section className="py-24 bg-gradient-hero relative overflow-hidden">
+        <div className="absolute inset-0 opacity-20" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full text-[#34785A]">
+            <path d="M0 100 C 20 0 50 0 100 100 V 100 Z" />
+          </svg>
+        </div>
+        <div className="container mx-auto px-4 text-center position-relative">
+          <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#34785A]/20 text-[#C5A451] text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
+            Kisan Mitra AI
+          </span>
+          <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Terms and Conditions</h1>
+          <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Please read these terms carefully before using Kisan Mitra AI.
           </p>
         </div>
@@ -17,7 +25,7 @@ export default function TermsPage() {
 
       <section className="py-20 bg-[#FFFFFF]">
         <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto bg-[#F7F7F2] border border-[#d5e2d5] rounded-xl p-8 md:p-12">
+          <div className="max-w-3xl mx-auto bg-[#F7F7F2] border border-[#d5e2d5] rounded-xl p-8 md:p-12 animate-fade-in-up">
             <h2 className="text-[#202923] font-bold text-2xl mb-6">Terms and Conditions</h2>
             <p className="text-[#526e5a] text-sm mb-4">Last updated: December 2026</p>
             <div className="bg-[#F7F7F2] border border-[#d5e2d5] rounded-lg p-4 mb-6 text-sm text-[#526e5a]">

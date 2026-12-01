@@ -7,31 +7,51 @@ export default function HomePage() {
     <main className="min-h-screen flex flex-col">
       <Header />
 
-      <section className="relative overflow-hidden gradient-hero">
-        <div className="absolute inset-0 opacity-40" aria-hidden="true">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full text-[#34785A]">
+      <section className="relative overflow-hidden gradient-hero py-24 md:py-36">
+        <div className="absolute inset-0" aria-hidden="true">
+          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 50% 30%, rgba(197, 164, 81, 0.2) 0%, transparent 50%)' }} />
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full bottom-0 text-[#34785A]/20">
             <path d="M0 100 C 20 0 50 0 100 100 V 100 Z" />
           </svg>
         </div>
         <div className="container mx-auto px-4 position-relative">
-          <div className="pt-24 pb-16 md:pt-36 md:pb-32 text-center">
-            <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#34785A]/20 text-[#C5A451] text-xs font-semibold tracking-wide uppercase mb-8 animate-fade-in animate-delay-100">
-              Kisan Mitra AI
-            </span>
-            <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-6xl lg:text-7xl leading-tight mb-8 tracking-tight animate-fade-in-up animate-delay-200">
-              Grow Smarter with<br />
-              <span className="text-[#C5A451]">Kisan Mitra AI</span>
-            </h1>
-            <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed animate-fade-in-up animate-delay-300">
-              AI-powered farming intelligence for Indian farmers. Plot advisories, weather alerts, crop health monitoring, and expert guidance — all in your language.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-5 justify-center animate-fade-in-up animate-delay-400">
-              <Link href="/farmer-services" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#C5A451] text-[#202923] font-bold rounded-xl text-lg hover:bg-[#b08f42] transition-all shadow-lg hover:shadow-glow">
-                Get Started for Free
-              </Link>
-              <Link href="/features" className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-[#FFFFFF]/30 text-[#FFFFFF] font-bold rounded-xl text-lg hover:bg-[#FFFFFF]/10 transition-all">
-                Explore Features
-              </Link>
+          <div className="grid lg:grid-cols-2 gap-12 md:gap-16 items-center pt-4 pb-16">
+            <div className="text-center lg:text-left animate-fade-in-up">
+              <span className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-[#34785A]/20 text-[#C5A451] text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
+                Kisan Mitra AI
+              </span>
+              <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-6xl lg:text-7xl leading-tight mb-8 tracking-tight animate-fade-in-up animate-delay-200">
+                Grow Smarter with<br />
+                <span className="text-[#C5A451] font-extrabold">Kisan Mitra AI</span>
+              </h1>
+              <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-xl lg:max-w-none mx-auto lg:mx-0 mb-10 leading-relaxed animate-fade-in-up animate-delay-300">
+                AI-powered farming intelligence for Indian farmers. Plot advisories, weather alerts, crop health monitoring, and expert guidance — all in your language.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start animate-fade-in-up animate-delay-400">
+                <Link href="/farmer-services" className="inline-flex items-center justify-center gap-2.5 px-9 py-4.5 bg-[#C5A451] text-[#202923] font-bold rounded-xl text-lg hover:bg-[#b08f42] transition-all shadow-lg hover:shadow-glow">
+                  Get Started for Free
+                </Link>
+                <Link href="/features" className="inline-flex items-center justify-center gap-2.5 px-9 py-4.5 border-2 border-[#FFFFFF]/30 text-[#FFFFFF] font-bold rounded-xl text-lg hover:bg-[#FFFFFF]/10 transition-all">
+                  Explore Features
+                </Link>
+              </div>
+            </div>
+            <div className="hidden lg:block animate-fade-in-up animate-delay-500">
+              <div className="hero-image-placeholder h-[500px] w-full flex items-center justify-center animate-float relative">
+                <div className="relative z-10">
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="w-20 h-20 bg-[#C5A451]/20 rounded-full flex items-center justify-center text-[#C5A451] border border-[#C5A451]/30">
+                      <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                      </svg>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 rounded-full bg-[#34785A] animate-pulse" />
+                      <span className="text-[#FFFFFF]/90 text-sm font-medium">Live: Plot monitoring active</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -45,7 +65,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            <div className="card-premium p-8 animate-fade-in-up animate-delay-100">
+            <div className="feature-card card-premium p-8 animate-fade-in-up animate-delay-100">
               <div className="w-12 h-12 bg-[#174C38]/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-[#174C38] transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-[#174C38] group-hover:text-[#FFFFFF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -54,7 +74,7 @@ export default function HomePage() {
               <h3 className="text-[#202923] font-bold text-xl mb-3">Plot Management</h3>
               <p className="text-[#526e5a] text-sm leading-relaxed">Register and monitor your farm plots with location, area, and crop details.</p>
             </div>
-            <div className="card-premium p-8 animate-fade-in-up animate-delay-200">
+            <div className="feature-card card-premium p-8 animate-fade-in-up animate-delay-200">
               <div className="w-12 h-12 bg-[#174C38]/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-[#174C38] transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-[#174C38] group-hover:text-[#FFFFFF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -63,7 +83,7 @@ export default function HomePage() {
               <h3 className="text-[#202923] font-bold text-xl mb-3">Weather & Alerts</h3>
               <p className="text-[#526e5a] text-sm leading-relaxed">Hyperlocal weather forecasts and severe weather alerts for your region.</p>
             </div>
-            <div className="card-premium p-8 animate-fade-in-up animate-delay-300">
+            <div className="feature-card card-premium p-8 animate-fade-in-up animate-delay-300">
               <div className="w-12 h-12 bg-[#174C38]/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-[#174C38] transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-[#174C38] group-hover:text-[#FFFFFF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
