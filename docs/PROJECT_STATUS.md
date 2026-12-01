@@ -49,6 +49,7 @@
 | Farmer plots + weather context (Stage 2A) | Source implemented; DB/mobile unverified | `backend/app/plots.py`, `weather.py`, migration 0009 `[REPORTED]` |
 | AI cost controls (router, monitor, client, image pipeline) | Partial pre-existing helpers | `backend/app/services/` `[VERIFIED — files exist]` |
 | Branding replacement (Krushi Mitra AI artwork) | Working tree only | `brand/KISAN-MITRA-BRAND/` `[VERIFIED — files exist]` |
+| Public website redesign (13 public pages + design system) | Source implemented; frontend build unverified (npm blocked) | `web/app/page.tsx`, `web/app/about/`, `web/app/features/`, `web/app/ecosystem/`, `web/app/farmer-services/`, `web/app/crops/`, `web/app/knowledge/`, `web/app/shops/`, `web/app/consultants/`, `web/app/plans/`, `web/app/contact/`, `web/app/privacy/`, `web/app/terms/`, `web/app/globals.css`, `web/components/` `[SOURCE IMPLEMENTED — build unverified]` |
 | Holding website (static) | Files present; not verified live | `site/holding/` `[VERIFIED — files exist]` |
 
 **Test baseline:** `python -m pytest backend/tests -q` → **138 passed, 9 skipped (guarded PostgreSQL), 0 failed** on 2026-11-27 `[VERIFIED]`.
@@ -85,7 +86,7 @@ Phases 2–7 per `docs/PHASED_IMPLEMENTATION_ROADMAP.md` and `docs/DEVELOPMENT_R
 |-------|--------|
 | Python unit tests | 138 passed, 0 failed `[VERIFIED]` |
 | PostgreSQL integration tests | 9 guarded skipped — no PostgreSQL server, no `psycopg` driver, localhost:5432 closed `[VERIFIED — skipped]` |
-| Frontend type checks / builds | Not run — npm registry blocked (`EACCES`), no `node_modules`, `tsc`/`next` not found `[VERIFIED — not run]` |
+| Frontend type checks / builds | Source written; not run — npm registry blocked (`EACCES`), no `node_modules`, `tsc`/`next` not found `[VERIFIED — not run]` |
 | Mobile device tests | Not run |
 | CI (GitHub Actions) | Workflow prepared; never run from this working tree `[VERIFIED — not run]` |
 | Production key provisioning / rotation | Not verified `[VERIFIED — not run]` |

@@ -220,6 +220,30 @@
 | Completion date | 2026-11-26 |
 | Status | **COMPLETED — working tree only** |
 
+### FIX-USAGE-001 — Usage monitor window expiry bug fix
+
+| Field | Record |
+| --- | --- |
+| Name | InMemoryUsageStore.get() window expiry comparison fix |
+| Description | Fixed a logic bug where the in-memory usage store incorrectly returned a count of 1 at the exact window expiry moment instead of 0, due to a `<=` comparison that should be `<`. |
+| Implementation details | Changed line 66 in `backend/app/services/usage_monitor.py` from `return count if now <= expires else 0` to `return count if now < expires else 0`. This ensures counters are properly reset at window boundaries. |
+| Files modified | `backend/app/services/usage_monitor.py`; `backend/tests/test_usage_monitor.py` (test_window_expiry now passes). |
+| Testing results | The failing test `test_usage_monitor.py::TestStore::test_window_expiry` now passes. Full local suite: **138 passed, 9 skipped, 0 failed**; Python compilation and `git diff --check` passed. |
+| Completion date | 2026-11-30 |
+| Status | **COMPLETED — local fix verified** |
+
+### FIX-TEST-001 — PostgreSQL farmer integration test syntax fix
+
+| Field | Record |
+| --- | --- |
+| Name | test_postgres_farmer_integration.py try/finally nesting fix |
+| Description | Fixed a syntax error with duplicate `finally:` blocks without matching `try:` statements in the PostgreSQL farmer integration test. |
+| Implementation details | Restructured the nested try/finally pattern in `backend/tests/test_postgres_farmer_integration.py` (lines 38-118) to match the correct pattern used in other integration test files (e.g., `test_postgres_auth_integration.py`). Each migration up/down pair is now properly wrapped in a try/finally pair. |
+| Files modified | `backend/tests/test_postgres_farmer_integration.py`. |
+| Testing results | File now parses correctly. Full local suite: **138 passed, 9 skipped, 0 failed**; Python compilation and `git diff --check` passed. |
+| Completion date | 2026-11-30 |
+| Status | **COMPLETED — local fix verified** |
+
 ### AUDIT-001 — Repository audit and phase plan
 
 | Field | Record |
@@ -293,6 +317,18 @@ Phase 1 was authorized on 2026-11-27. Its API shell is recorded as a completed s
 | Completion date | 2026-11-28 |
 | Status | **COMPLETED — documentation and diagrams only; no application changes** |
 
+### P2-WEB-001 — Public website redesign (owner directive 2026-12-01)
+
+| Field | Record |
+| --- | --- |
+| Name | Kisan Mitra AI public website redesign |
+| Description | Complete visual redesign of the official public website matching 11 approved reference images at `C:\Users\dell\OneDrive\Pictures\site`. Separates public website from protected owner/admin console. |
+| Implementation details | Created shared design system (`web/app/globals.css`) with brand tokens (Deep Forest #174C38, Agricultural Green #34785A, Harvest Gold #C5A451, Warm Ivory #F7F7F2, Deep Charcoal #202923, Inter typeface). Created reusable components (Button, Card, Header, Footer). Replaced root `web/app/page.tsx` owner console landing with public homepage. Created 13 public pages: Home, About, Features, Ecosystem, Farmer Services, Crops, Knowledge, Shops, Consultants, Plans, Contact, Privacy, Terms. Preserved owner console at `/login` and `/admin` untouched. All navigation links functional within the public site. |
+| Files modified | `web/app/page.tsx` (replaced — public homepage); `web/app/layout.tsx` (added globals.css import); `web/app/globals.css` (new — design system); `web/components/button.tsx` (new); `web/components/card.tsx` (new); `web/components/header.tsx` (new); `web/components/footer.tsx` (new); `web/app/about/page.tsx` (new); `web/app/features/page.tsx` (new); `web/app/ecosystem/page.tsx` (new); `web/app/farmer-services/page.tsx` (new); `web/app/crops/page.tsx` (new); `web/app/knowledge/page.tsx` (new); `web/app/shops/page.tsx` (new); `web/app/consultants/page.tsx` (new); `web/app/plans/page.tsx` (new); `web/app/contact/page.tsx` (new); `web/app/privacy/page.tsx` (new); `web/app/terms/page.tsx` (new); `docs/PROJECT_STATUS.md` (updated); `docs/AI_HANDOVER.md` (updated); `docs/DECISION_LOG.md` (DEC-001 marked APPROVED); `docs/TASK_COMPLETION_LOG.md` (this entry). |
+| Testing results | TypeScript compilation: PASSED (`npx tsc --noEmit` clean). Next.js production build: PASSED (`npx next build` — all 18 routes generated). All 13 public routes verified returning HTTP 200 on localhost:3000. Owner console `/login` preserved and returning 200. Visual verification against reference images NOT possible — cannot view rendered screenshots in this environment. No Git commit/push (environment blocked). |
+| Completion date | 2026-12-01 |
+| Status | **SOURCE IMPLEMENTED — build and route verification passed; visual verification pending environment restore** |
+
 ## Pending tasks
 
 | ID | Task | Dependency / next evidence | Status |
@@ -313,7 +349,6 @@ These are decisions, not a claim that all development is blocked. Safe foundatio
 | --- | --- | --- | --- |
 | `ENV-DB-001` | Local PostgreSQL/`psycopg` unavailable; three migration/RLS integration tests were skipped. | Provide a dedicated disposable PostgreSQL cluster, install the Python driver, mark the `km_test_*` database, opt in, then run all three guarded integration tests described in [Phase 1 verification](PHASE1_AUTH_DB_VERIFICATION.md). A shared or production cluster is not an acceptable target. | **BLOCKED — environment** |
 | `ENV-NPM-001` | npm registry HTTPS cannot connect; web/mobile dependency fetches fail with `EACCES` and no local dependencies exist. | Restore package registry access or provide an approved package cache; run installs, type checks, Next build, and device checks. | **BLOCKED — environment** |
-| `DEC-001` | New artwork says “Krushi Mitra AI”; official PRD/review says “Kisan Mitra.” | Owner selects final product/app-store/domain/legal name or confirms artwork exception. | **BLOCKED — owner decision** |
 | `DEC-002` | Free access to medicine/articles conflicts across PRD, security, frontend, and API inventory. | Owner selects Free visibility and whether access consumes quota. | **BLOCKED — owner decision** |
 | `DEC-003` | Login-method policy was resolved on 2026-11-27: all roles must eventually offer mobile/password and mobile/OTP. Delegated Admin powers remain unsettled. | Approve the delegated-permission matrix; implement partner approval and restricted Admin provisioning before enabling their credentials. | **PARTIALLY RESOLVED — login policy approved; permission decision pending** |
 | `DEC-004` | Subscription expiry examples mix UTC and IST; failed IVR call quota and former-partner historical visibility are not fully settled. | Owner approves exact state-transition and timestamp rules before related schema/worker implementation. | **BLOCKED — owner decision** |

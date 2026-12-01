@@ -33,7 +33,7 @@ These are cross-document conflicts that must be reconciled by owner decision bef
 
 | # | Contradiction | Documents involved | Blocker | Status |
 |---|---------------|-------------------|---------|--------|
-| CON-001 | Product name: PRD and documentation review mandate "Kisan Mitra"; supplied primary artwork reads "Krushi Mitra AI" | PRD §1 / final review vs `brand/KISAN-MITRA-BRAND/01-Primary-Logo/` | DEC-001 | PENDING — blocks UI copy, domain, app-store, legal text |
+| CON-001 | Product name: PRD and documentation review mandate "Kisan Mitra"; previous primary artwork read "Krushi Mitra AI" | PRD §1 / final review vs `brand/KISAN-MITRA-BRAND/01-Primary-Logo/` | DEC-001 | RESOLVED — replacement artwork reads "Kisan Mitra AI" |
 | CON-002 | Free access to medicine/articles: PRD §8.1 restricts Free to Schedule Search + Limited KB Chat; security matrix (§3) and frontend spec (§1.1) grant Free read access to knowledge base and medicine directory | PRD §8.1 vs `03_SECURITY_AND_ACCESS_KISAN_MITRA.md` §3.8 vs `04_FRONTEND_SPECIFICATION_KISAN_MITRA.md` | DEC-002 | PENDING — blocks API/screens/tests |
 | CON-003 | Schema table count: architecture §6 says 24 tables; final review says 35; architecture document contains 48 `CREATE TABLE` statements | `02_TECHNICAL_ARCHITECTURE_KISAN_MITRA.md` vs `KISAN_MITRA_DOCUMENTATION_FINAL_REVIEW.md` | None assigned | OPEN — normalize to a single executable schema and count before Phase 2 |
 | CON-004 | Color palette: brand guidelines (`#174C38` Deep Forest primary, `#34785A` secondary, `#C5A451` accent) vs frontend spec (`#1B5E20` primary green, `#F57F17` Harvest Gold accent) | `brand/BRAND.md` vs `04_FRONTEND_SPECIFICATION_KISAN_MITRA.md` §1.1 | None assigned | OPEN — blocks frontend design tokens |
@@ -47,7 +47,7 @@ These are cross-document conflicts that must be reconciled by owner decision bef
 
 | ID | Decision | Needed to unblock | Status |
 |----|----------|-------------------|--------|
-| DEC-001 | Product/app-store/domain/legal name: "Kisan Mitra" vs "Krushi Mitra AI" | UI copy, domain, app-store, legal text frozen | PENDING — owner decision |
+| DEC-001 | Product name: "Kisan Mitra AI"; Marathi: किसान मित्र AI; Tagline: Farm • Learn • Grow; replace Krushi Mitra AI branding; preserve graphical logo symbol | UI copy, domain, app-store, legal text frozen | APPROVED — owner directive 2026-12-01; website redesign completed with Kisan Mitra AI branding |
 | DEC-002 | Free visibility of medicine/articles; whether Free access consumes quota | API screens, frontend, tests | PENDING — owner decision |
 | DEC-003 | Delegated Admin permission matrix (what delegated admins can/cannot do vs Super Admin) | Partner approval, Admin credential provisioning | PARTIALLY RESOLVED — login policy approved; permission decision pending |
 | DEC-004 | Exact subscription expiry instant (IST vs UTC), failed IVR call quota consumption, former-partner historical message visibility | Schema state-transition and timestamp rules; worker implementation | PENDING — owner decision |

@@ -1,0 +1,221 @@
+:root {
+  --color-deep-forest: #174C38;
+  --color-agricultural-green: #34785A;
+  --color-harvest-gold: #C5A451;
+  --color-warm-ivory: #F7F7F2;
+  --color-deep-charcoal: #202923;
+  --color-white: #FFFFFF;
+
+  --color-primary: var(--color-deep-forest);
+  --color-primary-hover: #0e3528;
+  --color-accent: var(--color-harvest-gold);
+  --color-accent-hover: #b08f42;
+  --color-background: var(--color-warm-ivory);
+  --color-surface: var(--color-white);
+  --color-text: var(--color-deep-charcoal);
+  --color-text-muted: #526e5a;
+  --color-border: #d5e2d5;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 2px 8px rgba(23, 76, 56, 0.08);
+  --shadow-md: 0 8px 24px rgba(23, 76, 56, 0.10);
+  --shadow-lg: 0 18px 50px rgba(23, 76, 56, 0.12);
+  --shadow-glow: 0 0 40px rgba(23, 76, 56, 0.15);
+
+  --spacing-xs: 8px;
+  --spacing-sm: 16px;
+  --spacing-md: 24px;
+  --spacing-lg: 40px;
+  --spacing-xl: 64px;
+  --spacing-section: 80px;
+
+  --container-max: 1200px;
+
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-background);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+.section {
+  padding: var(--spacing-section) 0;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.section-header h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  color: var(--color-deep-charcoal);
+  margin-bottom: var(--spacing-sm);
+  letter-spacing: -0.02em;
+}
+
+.section-header p {
+  font-size: 1.125rem;
+  color: var(--color-text-muted);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Premium animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(23, 76, 56, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(23, 76, 56, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-base) ease-out forwards;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--transition-base) ease-out forwards;
+}
+
+.animate-delay-100 {
+  animation-delay: 100ms;
+}
+
+.animate-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animate-delay-300 {
+  animation-delay: 300ms;
+}
+
+.animate-delay-400 {
+  animation-delay: 400ms;
+}
+
+.animate-delay-500 {
+  animation-delay: 500ms;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.btn-reset {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Premium card styles */
+.card-premium {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  transition: all var(--transition-base);
+}
+
+.card-premium:hover {
+  border-color: var(--color-agricultural-green);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+}
+
+/* Gradient backgrounds */
+.gradient-hero {
+  background: linear-gradient(135deg, var(--color-deep-forest) 0%, var(--color-agricultural-green) 100%);
+}
+
+.gradient-accent {
+  background: linear-gradient(135deg, var(--color-agricultural-green) 0%, var(--color-harvest-gold) 100%);
+}
+
+.gradient-subtle {
+  background: linear-gradient(180deg, var(--color-white) 0%, var(--color-warm-ivory) 100%);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 var(--spacing-sm);
+  }
+  .section {
+    padding: var(--spacing-lg) 0;
+  }
+  .section-header {
+    margin-bottom: var(--spacing-md);
+  }
+}

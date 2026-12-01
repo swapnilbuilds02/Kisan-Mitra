@@ -1,7 +1,7 @@
 # Kisan Mitra — AI Handover
 
-**Purpose:** Sufficient information for another AI model to continue development without access to previous conversations.  
-**Status:** Current as of takeover review (2026-11-28).  
+**Purpose:** Sufficient information for another AI model to continue development without access to previous conversations.
+**Status:** Current as of bug fix recovery (2026-11-30).
 **Mandatory:** The next model MUST read `AGENTS.md` and this file, then verify the checkpoint against actual source before making changes.
 
 ---
@@ -21,7 +21,13 @@
 
 ## 2. Last Completed Task
 
-**P2-PLOT-001 — Stage 2A Farmer plots and weather context** (source implemented 2026-11-27)
+**FIX-USAGE-001 & FIX-TEST-001 — Bug fixes for usage monitor and PostgreSQL integration test** (completed 2026-11-30)
+
+- **FIX-USAGE-001**: Fixed `InMemoryUsageStore.get()` window expiry comparison bug in `backend/app/services/usage_monitor.py:66` — changed `<=` to `<` so counters properly reset at exact window boundaries. The failing test `test_usage_monitor.py::TestStore::test_window_expiry` now passes.
+- **FIX-TEST-001**: Fixed syntax error in `backend/tests/test_postgres_farmer_integration.py` — restructured duplicate `finally:` blocks without matching `try:` to proper nested try/finally pattern matching other integration test files.
+- **Full local test suite: 138 passed, 9 skipped, 0 failed** (verified 2026-11-30). Python compilation passes.
+
+**Previous: P2-PLOT-001 — Stage 2A Farmer plots and weather context** (source implemented 2026-11-27)
 
 - Authenticated create/list/detail/update/select/archive/weather routes for active Farmers
 - Farmer-only role gates; ownership-scoped plot repository
@@ -37,16 +43,23 @@ Key files: `backend/app/main.py` (plot routes), `backend/app/plots.py`, `backend
 
 ## 3. Current Task
 
-**Phase 1 gate closure** — acceptance gates are open. Work remaining:
+**Public website redesign** — Owner directive 2026-12-01: complete visual redesign of the Kisan Mitra AI official website matching 11 approved reference images at `C:\Users\dell\OneDrive\Pictures\site`. Phase 1 gates remain open but frontend source-code development is authorized despite environment blockers.
 
-| Gate | Required evidence | Blocker |
-|------|-------------------|---------|
-| PostgreSQL / RLS / concurrency verification | Run guarded integration tests (`test_postgres_*.py`) on a disposable `km_test_*` database | No PostgreSQL server, no `psycopg`, localhost:5432 closed (ENV-DB-001) |
-| Frontend type checks & builds | `npm install`, `npm run typecheck`, `npm run build` (web), `npm run typecheck`, `npx expo config` (mobile) | npm registry HTTPS blocked; no `node_modules`; `tsc`/`next` not found (ENV-NPM-001) |
-| Approved OTP delivery | Configure and test an approved SMS sender | No sender configured; live SMS unauthorized |
-| Approved consent wording | Install approved consent document/version; migration 0006 fails closed until seeded | Owner decision (DEC-CONSENT-001) |
-| Production key operations | Key provisioning, public-key distribution, rotation rehearsal | Not verified |
-| Git synchronization | Commit and push reviewed diff | `.git/index.lock` permission denied; GitHub:443 unreachable |
+| Item | Value |
+|------|-------|
+| Owner directive | Start website redesign immediately; do not start Phase 2 or Stage 2B |
+| Branding (DEC-001) | APPROVED — "Kisan Mitra AI", Marathi: किसान मित्र AI, tagline "Farm • Learn • Grow" |
+| Public pages implemented | Home, About, Features, Ecosystem, Farmer Services, Crops, Knowledge, Shops, Consultants, Plans, Contact, Privacy, Terms (13 pages) |
+| Design system | `web/app/globals.css` (brand tokens, typography, spacing, shadows) |
+| Reusable components | `web/components/button.tsx`, `web/components/card.tsx`, `web/components/header.tsx`, `web/components/footer.tsx` |
+| Owner console preserved | `web/app/login/`, `web/app/admin/`, `web/app/api/` untouched |
+| Root route | `web/app/page.tsx` — now public homepage (was owner console landing) |
+| Frontend build verification | BLOCKED — npm registry unavailable, no `node_modules` |
+
+**Work remaining on this task:**
+- Frontend type checks & builds (blocked by ENV-NPM-001)
+- Responsive and visual verification against reference images (blocked by no build)
+- Git commit and push (blocked by `.git/index.lock` + GitHub unreachable)
 
 ---
 
@@ -147,11 +160,11 @@ After Phase 1 gates close: **Phase 2 — Free value loop and owner-controlled co
 
 | Check | Result |
 |-------|--------|
-| `python -m pytest backend/tests -q` | 138 passed, 9 skipped (guarded PostgreSQL), 0 failed (local, 2026-11-27) `[VERIFIED]` |
+| `python -m pytest backend/tests -q` | 138 passed, 9 skipped (guarded PostgreSQL), 0 failed (local, 2026-11-30) `[VERIFIED]` |
 | `python -m compileall -q backend` | Passed `[VERIFIED]` |
 | `git diff --check` | Passed `[VERIFIED]` |
 | PostgreSQL integration tests | 9 skipped — no server/driver `[VERIFIED — not run]` |
-| Frontend type checks / builds | Not run — npm blocked `[VERIFIED — not run]` |
+| Frontend type checks / builds | Source written — not run; npm registry blocked; no `node_modules` `[VERIFIED — not run]` |
 | CI | Workflow prepared, never run `[VERIFIED — not run]` |
 
 Integration test procedure (when PostgreSQL is available): set `KM_ALLOW_DISPOSABLE_DB_TESTS=YES` and `KM_TEST_DATABASE_URL` to a dedicated `km_test_*` database, then run the eight guarded `test_postgres_*.py` files. See `docs/PHASE1_AUTH_DB_VERIFICATION.md`.

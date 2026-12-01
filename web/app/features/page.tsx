@@ -1,0 +1,85 @@
+import Link from "next/link";
+import Header from "@/components/header";
+import Footer from "@/components/footer";
+
+export default function FeaturesPage() {
+  const features = [
+    {
+      title: "Plot Management",
+      description: "Register your farm plots with location, area, and crop details. Track each plot individually and get personalised insights.",
+      icon: "M13 10V3L4 14h7v7l9-11h-7z",
+    },
+    {
+      title: "Weather & Alerts",
+      description: "Hyperlocal weather forecasts and severe weather alerts for your region so you can plan farming activities confidently.",
+      icon: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
+    },
+    {
+      title: "Crop Advisory",
+      description: "AI-powered crop guidance based on your plot, season, and local conditions. Get recommendations for sowing, fertilising, and harvesting.",
+      icon: "M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z",
+    },
+    {
+      title: "Spray Management",
+      description: "Track and plan spray applications with safe dosage guidance and timing recommendations for your crops.",
+      icon: "M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z",
+    },
+    {
+      title: "Irrigation Planning",
+      description: "Smart irrigation scheduling based on weather, soil moisture, and crop water requirements.",
+      icon: "M19 14H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v6a2 2 0 01-2 2zm0-12H5a2 2 0 00-2 2v6a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2z",
+    },
+    {
+      title: "AI Assistant",
+      description: "Ask farming questions in your own language and get instant, practical answers from our agricultural AI assistant.",
+      icon: "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
+    },
+  ];
+
+  return (
+    <main className="min-h-screen flex flex-col">
+      <Header />
+
+      <section className="py-24 bg-[#174C38]">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-[#FFFFFF] font-extrabold text-4xl md:text-5xl mb-6 leading-tight">Features</h1>
+          <p className="text-[#FFFFFF]/90 text-lg md:text-xl max-w-3xl mx-auto">
+            Everything you need to manage your farm smarter. From plot registration to harvest planning, Kisan Mitra AI puts intelligent farming tools in your hands.
+          </p>
+        </div>
+      </section>
+
+      <section className="py-20 bg-[#FFFFFF]">
+        <div className="container mx-auto px-4">
+          <div className="grid md:grid-cols-3 gap-6">
+            {features.map((feature, idx) => (
+              <div key={idx} className="bg-[#F7F7F2] border border-[#d5e2d5] rounded-xl p-8 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 bg-[#174C38]/10 rounded-lg flex items-center justify-center mb-6">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 text-[#174C38]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
+                  </svg>
+                </div>
+                <h3 className="text-[#202923] font-bold text-xl mb-3">{feature.title}</h3>
+                <p className="text-[#526e5a] text-sm leading-relaxed">{feature.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 bg-[#F7F7F2]">
+        <div className="container mx-auto px-4">
+          <div className="max-w-2xl mx-auto text-center">
+            <h2 className="text-[#202923] font-extrabold text-3xl mb-6">Ready to start?</h2>
+            <p className="text-[#526e5a] text-lg mb-8">Join thousands of farmers using Kisan Mitra AI to grow better crops.</p>
+            <Link href="/farmer-services" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#174C38] text-[#FFFFFF] font-bold rounded-xl text-lg hover:bg-[#0e3528] transition-colors">
+              Get Started
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </main>
+  );
+}
