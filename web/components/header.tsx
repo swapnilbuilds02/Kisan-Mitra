@@ -22,37 +22,50 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-[#FFFFFF]/90 backdrop-blur-md border-b border-[#d5e2d5]">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-3">
-            <img src="/kisan-mitra-logo.png" alt="Kisan Mitra AI" className="h-10 w-10" />
+    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-text-muted">
+      <div className="container mx-auto px-6">
+        <div className="flex items-center justify-between h-20 min-h-[80px]">
+          <Link href="/" className="flex items-center gap-4">
+            <img
+              src="/kisan-mitra-logo.png"
+              alt="Kisan Mitra AI"
+              className="w-12 h-12 object-contain"
+              style={{ maxHeight: '48px', maxWidth: '120px' }}
+            />
             <div className="flex flex-col">
-              <span className="font-extrabold text-[#202923] tracking-tight text-lg">Kisan Mitra AI</span>
-              <span className="text-[10px] text-[#34785A] font-bold tracking-wider uppercase">Farm • Learn • Grow</span>
+              <span className="font-extrabold text-deep-charcoal tracking-tight text-lg">Kisan Mitra AI</span>
+              <span className="text-xs text-agricultural-green font-bold tracking-wider uppercase">Farm • Learn • Grow</span>
             </div>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6">
+          {/* Desktop navigation */}
+          <nav className="md-only flex items-center gap-4">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-[#202923]/80 font-medium text-sm hover:text-[#174C38] transition-colors px-3 py-2 rounded-lg hover:bg-[#F7F7F2]"
+                className="text-deep-charcoal/80 font-medium text-sm transition-colors px-3 py-2.5 rounded-lg hover:bg-warm-ivory hover:text-deep-forest"
               >
                 {item.label}
               </Link>
             ))}
-            <Link
-              href="/login"
-              className="px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] bg-[#174C38] rounded-xl hover:bg-[#0e3528] transition-colors whitespace-nowrap"
-            >
-              Owner Console
-            </Link>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 px-2.5 py-2 rounded-lg border border-text-muted text-[10px] font-medium text-deep-charcoal/80">
+                <span>EN</span>
+                <span className="text-agricultural-green">Mr</span>
+              </div>
+              <Link
+                href="/login"
+                className="px-4 py-2.5 text-sm font-semibold text-white bg-deep-forest rounded-xl hover:bg-[#0e3528] transition-colors shadow-lg hover:shadow-glow"
+              >
+                Owner Console
+              </Link>
+            </div>
           </nav>
 
+          {/* Mobile hamburger */}
           <button
-            className="md:hidden p-2.5 text-[#202923]"
+            className="mobile-only p-3 text-deep-charcoal"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
@@ -62,22 +75,29 @@ export default function Header() {
           </button>
         </div>
 
+        {/* Mobile menu */}
         {menuOpen && (
-          <div className="md:hidden mt-4 border-t border-[#d5e2d5] pt-4 space-y-3 animate-fade-in-up">
+          <div className="mobile-only mt-6 border-t border-text-muted pt-6 space-y-4 animate-fade-in-up">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="block px-4 py-3 text-[#202923]/80 font-medium text-sm hover:text-[#174C38] transition-colors rounded-lg hover:bg-[#F7F7F2]"
+                className="block px-6 py-4 text-deep-charcoal/80 font-medium text-base transition-colors rounded-xl hover:bg-warm-ivory hover:text-deep-forest"
               >
                 {item.label}
               </Link>
             ))}
+            <div className="flex items-center gap-3 px-6 py-4">
+              <div className="flex items-center gap-1 px-3 py-2 rounded-lg border border-text-muted text-xs font-medium text-deep-charcoal/80">
+                <span>EN</span>
+                <span className="text-agricultural-green">Mr</span>
+              </div>
+            </div>
             <Link
               href="/login"
               onClick={() => setMenuOpen(false)}
-              className="block px-4 py-3 text-sm font-semibold text-[#FFFFFF] bg-[#174C38] rounded-xl hover:bg-[#0e3528] transition-colors text-center"
+              className="block px-6 py-4 text-sm font-semibold text-white bg-deep-forest rounded-xl hover:bg-[#0e3528] transition-colors text-center shadow-lg hover:shadow-glow"
             >
               Owner Console
             </Link>

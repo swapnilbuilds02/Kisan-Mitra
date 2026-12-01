@@ -26,14 +26,11 @@ const Button = React.forwardRef<any, ButtonProps>(
   ({ className = "", variant = "primary", size = "md", asChild = false, href, ...props }, ref) => {
     const isLink = asChild || Boolean(href);
 
-    const base =
-      "inline-flex items-center justify-center font-semibold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed";
-
     const variants: Record<string, string> = {
-      primary: `bg-[#174C38] text-[#FFFFFF] hover:bg-[#0e3528]`,
-      secondary: `bg-[#34785A] text-[#FFFFFF] hover:bg-[#2a5d48]`,
-      outline: `border-2 border-[#174C38] text-[#174C38] bg-transparent hover:bg-[#174C38] hover:text-[#FFFFFF]`,
-      ghost: `text-[#174C38] bg-transparent hover:bg-[#F7F7F2]`,
+      primary: "bg-deep-forest text-white hover:bg-deep-forest-hover",
+      secondary: "bg-agricultural-green text-white hover:bg-[#2a5d48]",
+      outline: "border-2 border-deep-forest text-deep-forest bg-transparent hover:bg-deep-forest hover:text-white",
+      ghost: "text-deep-forest bg-transparent hover:bg-warm-ivory",
     };
 
     const sizes: Record<string, string> = {
@@ -44,7 +41,7 @@ const Button = React.forwardRef<any, ButtonProps>(
 
     const common: Record<string, any> = {
       ref,
-      className: `${base} ${variants[variant]} ${sizes[size]} ${className}`,
+      className: `inline-flex items-center justify-center font-semibold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`,
       ...(isLink ? { href } : {}),
       ...(!isLink ? { type: (props as any).type || "button" } : {}),
       ...props,
