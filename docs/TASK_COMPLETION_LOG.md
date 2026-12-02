@@ -440,6 +440,16 @@ Phase 1 was authorized on 2026-11-27. Its API shell is recorded as a completed s
 | Completion date | 2026-12-02 |
 | Status | **COMPLETED — implemented and tested; pending commit** |
 
+### D3-01 — Final foundation evidence reconciliation (2026-12-03)
+
+| Field | Result |
+| --- | --- |
+| Scope | Reconciled Git, test collection/execution, credential CAS trust boundary, Phase 1 gates and six owner questions. No application functionality, migration or RAG implementation changed. |
+| Files | `docs/D3_01_FOUNDATION_EVIDENCE.md`, `docs/QUALITY_GATES.md`, `docs/KNOWN_ISSUES.md`, `docs/PROJECT_STATUS.md`, `docs/AI_HANDOVER.md`, `docs/DECISION_LOG.md`, `docs/TASK_COMPLETION_LOG.md` |
+| Verification | 166 tests collected; current sandbox full run 153 passed, 12 guarded DB skipped, one temp-directory setup error; affected test passed separately outside sandbox. D2-07's 10/10 DB result and D2-05 frontend checks are historical reports; D2-08's two added DB tests have no live execution record. Scoped documentation whitespace and secret-pattern checks passed. |
+| Security | Static source confirms `km_api` can read any credential hash and call CAS with a matching hash for that subject. The D2-08 cross-user test does not establish actor authorization. No public arbitrary-subject route found; runtime privilege redesign pending significant architecture approval and disposable DB tests. |
+| Status | Evidence and owner questions documented; Phase 1 gates remain open. |
+
 ## Blocked decisions
 
 These are decisions, not a claim that all development is blocked. Safe foundation work can proceed after Phase 1 approval while choices unrelated to it are resolved.

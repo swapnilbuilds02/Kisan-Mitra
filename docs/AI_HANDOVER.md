@@ -23,6 +23,10 @@ Owner authorized **planning/documentation only** for permanent RAG requirements.
 
 **Current checkpoint:** Phase 1 gates remain open, Stage 2B stopped. D2-07/D2-08 report disposable PostgreSQL integration and frontend checks, but older status/handover sections conflict; reconcile fresh evidence before closure. Live OTP, consent wording, production key operations, DEC-002/003/004/005, DEC-CONSENT-001, DEC-SCHEMA-001, CI/Git sync and repo privacy/push authorization remain visible. The worktree had extensive unrelated pre-existing backend, brand, site and web changes at this checkpoint; do not stage or overwrite them. **Exact next approved development task:** reconcile and close remaining Phase 1 gates under the approved roadmap. **Next RAG planning task:** RAG-00 primary-source research and decision matrix, after this documentation checkpoint; implementation remains gated.
 
+### D3-01 update (2026-12-03; read before older test/security claims)
+
+[D3-01 evidence](D3_01_FOUNDATION_EVIDENCE.md) is the current gate and test reconciliation. At start, HEAD `0f991aa`, `main`, nine commits ahead of `origin/main`; unrelated dirty files were preserved. Pytest collected 166 cases (154 non-DB, 12 guarded DB). The current sandbox run had 153 pass, 12 DB skip, one temp-directory setup error; that single test passed separately outside the sandbox. D2-07 reports 10/10 DB passes, but two D2-08 DB cases have no recorded live execution. Web artifacts date to 2026-12-02; mobile checks are reported, not freshly verified. **Security correction:** km_api can read any credential hash and call CAS with it; no DB actor authorization exists. The D2-08 cross-user test proves only stale/incorrect-hash rejection, not access control. No public arbitrary-subject route was found. Resolve the credential-service boundary and verify all 12 DB tests before Phase 2. Owner policy decisions and production gates remain open. RAG requirements remain unchanged; do not request the initial corpus location.
+
 ---
 
 ## 2. Last Completed Task

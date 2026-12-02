@@ -117,3 +117,7 @@ When any gate fails:
 | G-EXIT-04 (mobile build) | Pass | Mobile TypeScript clean; Expo config valid |
 | G-EXIT-05 (security) | Partial | SAST/dependency scan not run; code review and security testing completed |
 | G-EXIT-06 to G-EXIT-13 | Not complete | Stage 1 not yet closed |
+
+### D3-01 evidence correction (2026-12-03; supersedes Section 7 status where inconsistent)
+
+The full [D3-01 gate matrix](D3_01_FOUNDATION_EVIDENCE.md#acceptance-gates) gives each gate's evidence, next action and Phase 2 versus production impact. Current collection is **166 tests: 154 non-PostgreSQL plus 12 guarded PostgreSQL**. The 10/10 disposable PostgreSQL pass is a D2-07 historical report; the two later D2-08 tests have no recorded live execution. A current sandbox run yielded 153 passed, 12 skipped and one temporary-directory setup error; the affected test passed separately with the required filesystem access. Web build artifacts exist from 2026-12-02, while mobile success is a historical report. G-EXIT-01 through G-EXIT-05 are therefore not unqualified current passes. Credential CAS uses a trusted `km_api` service-role boundary and has no database-enforced actor check; do not infer cross-user authorization from stale-hash rejection. Phase 1 remains open.
