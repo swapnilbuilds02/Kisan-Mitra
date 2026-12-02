@@ -56,6 +56,13 @@
 - Files modified: `backend/app/passwords.py`, `backend/app/auth.py`, `backend/app/credentials.py`, `backend/migrations/0010_password_credential_cas.{up,down}.sql`, `backend/tests/test_password_login.py`, docs/
 - Test results: 154 passed, 9 skipped, 0 failed
 
+**D2-06 — Database verification** (completed 2026-12-02):
+- **Task A — Migration 0010 verification**: Added `test_password_credential_cas_migration` to `test_postgres_password_integration.py` covering: successful atomic password hash update, rejection when expected hash doesn't match, concurrent reset/change vs rehash, restricted role permissions, unauthorized direct credential access, safe migration apply/rollback.
+- **Task B — Database execution plan**: Exact PowerShell commands for fresh clusters on ports 55434/55435 (SCRAM-SHA-256, UTF8, localhost-only, log files outside data dirs, disposable marker required). Never port 5432. Preserve existing D:\Kisan-Mitra-PG-Test. Owner approval required to initialize.
+- **Task C — CI update**: `.github/workflows/backend-foundation.yml` Admin test comment updated to "(migrations 0001-0010)". Plot tests remain "(migrations 0001-0009)".
+- Files modified: `backend/tests/test_postgres_password_integration.py`, `.github/workflows/backend-foundation.yml`, docs/
+- Test results: 154 passed, 10 skipped (new migration 0010 test also requires PostgreSQL), 0 failed
+
 **Previous: P2-PLOT-001 — Stage 2A Farmer plots and weather context** (source implemented 2026-11-27)
 
 - Authenticated create/list/detail/update/select/archive/weather routes for active Farmers

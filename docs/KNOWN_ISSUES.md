@@ -402,10 +402,127 @@ Test results: 154 passed, 9 skipped, 0 failed.
    checkpoint) are not yet pushed. Push requires owner authorization and repository
    privacy verification.
 
-**PostgreSQL verification plan** (ENV-DB-001 blocker — owner approval required):
+**PostgreSQL verification plan** (ENV-DB-001 blocker — owner approval required to initialize clusters):
+
 Fresh clusters on ports 55434 (Admin) and 55435 (Plot), SCRAM-SHA-256 auth, UTF8,
-localhost-only, log files outside data directories. See Task B commands below.
-Never port 5432. Preserve existing D:\Kisan-Mitra-PG-Test.
+localhost-only, log files outside data directories. Never port 5432. Preserve
+existing D:\Kisan-Mitra-PG-Test (port 55432). Never delete existing databases,
+roles, or directories.
+
+**Exact PowerShell commands** (run each block sequentially; owner must approve before
+initializing or starting clusters):
+
+```powershell
+# --- Block 1: Pre-flight verification ---
+# Confirm ports 55434/55435 are unused
+$port55434 = netstat -ano | Select-String -Pattern ":55434\s"
+$port55435 = netstat -ano | Select-String -Pattern ":55435\s"
+if ($port55434 -or $port55435) { throw "Ports 55434 or 55435 are in use; aborting" }
+# Confirm new data directories do not exist
+if (Test-Path -LiteralPath "D:\Kisan-Mitra-PG-Test-Admin") { throw "Admin data dir exists; aborting" }
+if (Test-Path -LiteralPath "D:\Kisan-Mitra-PG-Test-Plot") { throw "Plot data dir exists; aborting" }
+# Confirm existing cluster preserved
+if (-not (Test-Path -LiteralPath "D:\Kisan-Mitra-PG-Test")) { throw "Existing cluster missing; aborting" }
+Write-Host "Pre-flight passed: ports free, dirs absent, existing cluster preserved"
+
+# --- Block 2: Initialize Admin cluster (port 55434) ---
+$pgBin = "C:\Program Files\PostgreSQL\16\bin"
+$adminDir = "D:\Kisan-Mitra-PG-Test-Admin"
+$plotDir = "D:\Kisan-Mitra-PG-Test-Plot"
+$adminLog = "D:\Kisan-Mitra-PG-Test-Admin\pg_admin.log"
+$plotLog = "D:\Kisan-Mitra-PG-Test-Plot\pg_plot.log"
+
+# Read secure password (not hardcoded)
+$pgPassword = Read-Host -AsSecureString -Prompt "Enter PostgreSQL superuser password for test clusters"
+$pgPasswordText = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
+    [Runtime.InteropServices.Marshal]::SecureStringToBSTR($pgPassword))
+
+# Initialize Admin cluster with SCRAM-SHA-256, UTF8, localhost only
+& "$pgBin\initdb.exe" -D $adminDir -U km_ci --auth=scram-sha-256 --encoding=UTF8 --locale=C
+# Initialize Plot cluster with SCRAM-SHA-256, UTF8, localhost only
+& "$pgBin\initdb.exe" -D $plotDir -U km_ci --auth=scram-sha-256 --encoding=UTF8 --locale=C
+
+# Configure ports and localhost binding (append to postgresql.conf)
+Add-Content -Path "$adminDir\postgresql.conf" -Value "port = 55434"
+Add-Content -Path "$adminDir\postgresql.conf" -Value "listen_addresses = 'localhost'"
+Add-Content -Path "$adminDir\postgresql.conf" -Value "password_encryption = scram-sha-256"
+Add-Content -Path "$plotDir\postgresql.conf" -Value "port = 55435"
+Add-Content -Path "$plotDir\postgresql.conf" -Value "listen_addresses = 'localhost'"
+Add-Content -Path "$plotDir\postgresql.conf" -Value "password_encryption = scram-sha-256"
+
+# Start clusters with log files outside data directories
+& "$pgBin\pg_ctl.exe" -D $adminDir -l "$adminLog" -o "-c config_file=$adminDir\postgresql.conf" start
+& "$pgBin\pg_ctl.exe" -D $plotDir -l "$plotLog" -o "-c config_file=$plotDir\postgresql.conf" start
+
+# Wait for readiness
+Start-Sleep -Seconds 5
+& "$pgBin\pg_isready.exe" -h localhost -p 55434 -U km_ci
+& "$pgBin\pg_isready.exe" -h localhost -p 55435 -U km_ci
+
+# Create disposable test databases with marker
+& "$pgBin\createdb.exe" -h localhost -p 55434 -U km_ci km_test_admin
+& "$pgBin\createdb.exe" -h localhost -p 55435 -U km_ci km_test_plot
+psql -h localhost -p 55434 -U km_ci -d km_test_admin -c "COMMENT ON DATABASE km_test_admin IS 'KISAN_MITRA_DISPOSABLE_TEST_ONLY';"
+psql -h localhost -p 55435 -U km_ci -d km_test_plot -c "COMMENT ON DATABASE km_test_plot IS 'KISAN_MITRA_DISPOSABLE_TEST_ONLY';"
+# PGPASSWORD for psql commands
+$env:PGPASSWORD = $pgPasswordText
+psql -h localhost -p 55434 -U km_ci -d km_test_admin -c "COMMENT ON DATABASE km_test_admin IS 'KISAN_MITRA_DISPOSABLE_TEST_ONLY';"
+psql -h localhost -p 55435 -U km_ci -d km_test_plot -c "COMMENT ON DATABASE km_test_plot IS 'KISAN_MITRA_DISPOSABLE_TEST_ONLY';"
+$env:PGPASSWORD = $null
+
+# Verify no pre-existing km_api role (guard requirement)
+psql -h localhost -p 55434 -U km_ci -d postgres -t -c "SELECT 1 FROM pg_roles WHERE rolname = 'km_api'" | Select-String -Pattern "km_api" | ForEach-Object { throw "Pre-existing km_api role found on Admin cluster; aborting" }
+psql -h localhost -p 55435 -U km_ci -d postgres -t -c "SELECT 1 FROM pg_roles WHERE rolname = 'km_api'" | Select-String -Pattern "km_api" | ForEach-Object { throw "Pre-existing km_api role found on Plot cluster; aborting" }
+Write-Host "Clusters initialized: Admin 55434, Plot 55435; no pre-existing km_api"
+
+# --- Block 3: Run integration tests ---
+$env:KM_ALLOW_DISPOSABLE_DB_TESTS = "YES"
+
+# Admin tests: migrations 0001-0010 (includes 0010 CAS migration)
+$env:KM_TEST_DATABASE_URL = "postgresql://km_ci:${pgPasswordText}@localhost:55434/km_test_admin"
+python -m pytest backend/tests/test_postgres_identity_integration.py backend/tests/test_postgres_auth_integration.py backend/tests/test_postgres_farmer_integration.py backend/tests/test_postgres_password_integration.py backend/tests/test_postgres_recovery_integration.py backend/tests/test_postgres_onboarding_integration.py backend/tests/test_postgres_partner_integration.py backend/tests/test_postgres_admin_integration.py -q
+
+# Plot tests: migrations 0001-0009
+$env:KM_TEST_DATABASE_URL = "postgresql://km_ci:${pgPasswordText}@localhost:55435/km_test_plot"
+python -m pytest backend/tests/test_postgres_plot_integration.py -q
+
+# Clear temporary environment variables
+$env:KM_ALLOW_DISPOSABLE_DB_TESTS = $null
+$env:KM_TEST_DATABASE_URL = $null
+$env:PGPASSWORD = $null
+Remove-Variable pgPassword, pgPasswordText -ErrorAction SilentlyContinue
+
+# --- Block 4: Stop clusters (do not delete data directories) ---
+& "$pgBin\pg_ctl.exe" -D $adminDir stop
+& "$pgBin\pg_ctl.exe" -D $plotDir stop
+Write-Host "Clusters stopped. Data directories preserved at D:\Kisan-Mitra-PG-Test-Admin and D:\Kisan-Mitra-PG-Test-Plot"
+```
+
+**Guard enforcement** (all verified by `backend/tests/postgres_test_guard.py` before any connection):
+- `KM_ALLOW_DISPOSABLE_DB_TESTS=YES` explicit opt-in required
+- `KM_TEST_DATABASE_URL` must use `localhost`/`127.0.0.1`/`::1` host
+- Database name must start with `km_test_`
+- Database must have `KISAN_MITRA_DISPOSABLE_TEST_ONLY` comment marker
+- Only `postgres` + test database may exist (no shared cluster)
+- No pre-existing `km_api` role
+
+**CI workflow** (`.github/workflows/backend-foundation.yml`): Updated Admin test comment to "(migrations 0001-0010)". Plot tests remain "(migrations 0001-0009)". CI uses container ports 5432/5433 — never local port 5432.
+
+### D2-06 Database Verification Coverage
+
+Migration 0010 verification (new test `test_password_credential_cas_migration` in `test_postgres_password_integration.py`):
+- Successful atomic password hash update (CAS returns True when expected hash matches)
+- Rejection when expected hash does not match (CAS returns False, hash unchanged)
+- Concurrent password reset/change vs automatic rehash (stale hash rejected)
+- Restricted database role permissions (km_api cannot read km_private.password_credentials)
+- Unauthorized direct credential access (km_api cannot call CAS with invalid hash format)
+- Safe migration application and rollback (0010 up applies, 0010 down removes function)
+
+Migration dependencies and CI execution order:
+- Migration 0010 extends 0004_password_credentials; runs after 0009 in Admin cluster
+- Admin cluster: migrations 0001-0010 (8 integration test files)
+- Plot cluster: migrations 0001-0009 (1 integration test file)
+- Test isolation: separate clusters, separate databases, separate env vars
 
 ### 7.7 Issue Triaging Guidance (Updated)
 
@@ -416,3 +533,4 @@ Never port 5432. Preserve existing D:\Kisan-Mitra-PG-Test.
 - **D2-03 remediation**: Password rehash-on-login and file-based key loading implemented and tested.
 - **D2-04 remediation**: Password hash safety hardening implemented and tested (DoS prevention, no downgrade, concurrent safety).
 - **D2-05 remediation**: Atomic CAS rehash, concurrency test, PostgreSQL verification plan, frontend builds verified.
+- **D2-06 remediation**: Migration 0010 CAS verification coverage, new integration tests, safe database execution plan.

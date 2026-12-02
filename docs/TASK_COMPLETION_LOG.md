@@ -404,6 +404,18 @@ Phase 1 was authorized on 2026-11-27. Its API shell is recorded as a completed s
 | Completion date | 2026-12-02 |
 | Status | **COMPLETED — implemented and tested; pending commit** |
 
+### D2-06 — Database verification coverage
+
+| Field | Record |
+|-------|--------|
+| Name | Migration 0010 verification coverage and safe database execution plan |
+| Description | Added real PostgreSQL integration test for migration 0010 (atomic compare-and-update for password credentials) and prepared exact PowerShell commands for fresh PostgreSQL clusters on ports 55434/55435. Updated CI workflow to reflect migration 0010 in Admin test scope. |
+| Implementation details | **Task A — Migration 0010 verification**: Added `test_password_credential_cas_migration` to `test_postgres_password_integration.py`. Covers: (1) successful atomic password hash update when expected hash matches, (2) rejection when expected hash doesn't match (concurrent change detected), (3) concurrent password reset/change vs automatic rehash (stale hash rejected, hash unchanged), (4) restricted database role permissions (km_api cannot read km_private.password_credentials directly), (5) unauthorized direct credential access (km_api cannot call CAS with invalid hash format), (6) safe migration apply/rollback (0010 up applies, 0010 down removes function and subsequent calls raise UndefinedFunction). Applies migrations 0001-0010 in order, rolls back in reverse. **Task B — Safe database execution plan**: Exact PowerShell commands for fresh clusters: Admin on port 55434, Plot on port 55435. SCRAM-SHA-256 auth, UTF8 encoding, localhost-only binding, log files outside data directories, disposable database marker required, no pre-existing km_api role, secure password input via Read-Host -AsSecureString, clear temp env vars after testing. Never access port 5432. Preserve existing D:\Kisan-Mitra-PG-Test (55432). Never delete existing databases, roles, or directories. **Task C — CI update**: `.github/workflows/backend-foundation.yml` Admin test comment updated from "(migrations 0001-0008)" to "(migrations 0001-0010)". Plot tests remain "(migrations 0001-0009)". |
+| Files modified | `backend/tests/test_postgres_password_integration.py`, `.github/workflows/backend-foundation.yml`, `docs/AI_HANDOVER.md`, `docs/KNOWN_ISSUES.md`, `docs/TASK_COMPLETION_LOG.md` |
+| Testing results | `python -m pytest backend/tests -q`: **154 passed, 10 skipped, 0 failed** (verified 2026-12-02). 10th skip is the new migration 0010 test requiring PostgreSQL (ENV-DB-001). `python -m compileall -q backend` passed. `git diff --check` passed. |
+| Completion date | 2026-12-02 |
+| Status | **COMPLETED — implemented and tested; pending commit** |
+
 ## Blocked decisions
 
 These are decisions, not a claim that all development is blocked. Safe foundation work can proceed after Phase 1 approval while choices unrelated to it are resolved.
