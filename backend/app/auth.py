@@ -242,11 +242,14 @@ class AuthWorkflow:
         # Compute a real scrypt digest even for unknown accounts to narrow timing differences.
         if not verify_password(password, encoded):
             raise AuthenticationError('INVALID_CREDENTIALS')
-        # Rehash with current parameters if the stored hash uses outdated parameters.
-        # Rehash failure must not block login.
+        # Rehash with current parameters if the stored hash uses weaker parameters.
+        # Re-read the hash first so a concurrent password reset or change is not
+        # overwritten; if the hash changed, skip rehash (retried next login).
         if needs_rehash(encoded) and hasattr(credentials, 'replace_internal'):
             try:
-                credentials.replace_internal(actor.id, password)
+                current = credentials.password_hash(actor.id) if actor else None
+                if current == encoded:
+                    credentials.replace_internal(actor.id, password)
             except Exception:
                 pass
         if actor is None or actor.state not in (AccountState.ACTIVE, AccountState.PENDING_APPROVAL):

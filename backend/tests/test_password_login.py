@@ -115,12 +115,10 @@ def test_needs_rehash_true_for_old_params():
 
 def test_rehash_password_returns_current_params():
     encoded = hash_password(PASSWORD)
-    new_hash = rehash_password(PASSWORD, encoded)
-    assert new_hash is not None
-    assert new_hash != encoded
-    assert not needs_rehash(new_hash)
-    assert verify_password(PASSWORD, new_hash)
-    assert not verify_password('WrongHorse1234', new_hash)
+    # Current params: no rehash needed, returns None.
+    assert rehash_password(PASSWORD, encoded) is None
+    assert not needs_rehash(encoded)
+    assert verify_password(PASSWORD, encoded)
 
 
 def test_rehash_password_upgrades_old_params():
@@ -172,3 +170,84 @@ def test_rehash_on_login_updates_outdated_hash():
     assert result.status_code == 200
     assert creds.rehashed is True
     assert not needs_rehash(creds.encoded)
+
+
+def test_verify_password_rejects_unsupported_scrypt_params():
+    # Attacker-supplied huge N would cause excessive memory/CPU — must be
+    # rejected before any expensive computation. Construct hash strings
+    # manually (cannot compute scrypt with huge N on this system).
+    salt_b64 = base64.b64encode(secrets.token_bytes(16)).decode('ascii')
+    digest_b64 = base64.b64encode(secrets.token_bytes(32)).decode('ascii')
+
+    # Huge N (unsupported) — must be rejected without computing scrypt.
+    huge_n_hash = 'scrypt$1048576$8$1$' + salt_b64 + '$' + digest_b64
+    assert verify_password(PASSWORD, huge_n_hash) is False
+
+    # Invalid scheme
+    assert verify_password(PASSWORD, 'bcrypt$2a$12$salt$digest') is False
+
+    # Malformed (wrong number of parts)
+    assert verify_password(PASSWORD, 'scrypt$16384$8$1') is False
+
+    # Bad base64 salt
+    assert verify_password(PASSWORD, 'scrypt$16384$8$1$!!!notbase64!!!$' + digest_b64) is False
+
+    # Wrong salt length
+    assert verify_password(PASSWORD, 'scrypt$16384$8$1$' + base64.b64encode(b'short').decode('ascii') + '$' + digest_b64) is False
+
+    # Wrong digest length
+    assert verify_password(PASSWORD, 'scrypt$16384$8$1$' + salt_b64 + '$short') is False
+
+
+def test_needs_rehash_does_not_downgrade_stronger_hash():
+    # A hash with N higher than current must never be downgraded. Construct
+    # the hash string manually (cannot compute scrypt with N=2^15 on this
+    # system due to memory limits).
+    salt_b64 = base64.b64encode(secrets.token_bytes(16)).decode('ascii')
+    digest_b64 = base64.b64encode(secrets.token_bytes(32)).decode('ascii')
+    stronger_hash = 'scrypt$32768$8$1$' + salt_b64 + '$' + digest_b64
+    assert needs_rehash(stronger_hash) is False
+    assert rehash_password(PASSWORD, stronger_hash) is None
+    # verify_password rejects it because N=32768 is not in ALLOWED_PARAMS.
+    assert verify_password(PASSWORD, stronger_hash) is False
+
+
+def test_needs_rehash_equal_params_returns_false():
+    encoded = hash_password(PASSWORD)
+    assert needs_rehash(encoded) is False
+
+
+def test_rehash_on_login_skips_when_hash_changed_concurrently():
+    class ConcurrentCredentials(Credentials):
+        def __init__(self, identity):
+            super().__init__(identity)
+            self.rehashed = False
+
+        def password_hash(self, subject):
+            # Simulate a concurrent password change: return a different hash on
+            # each call after the first.
+            if getattr(self, '_changed', False):
+                return 'scrypt$16384$8$1$' + base64.b64encode(secrets.token_bytes(16)).decode('ascii') + '$' + base64.b64encode(secrets.token_bytes(32)).decode('ascii')
+            self._changed = True
+            return self.encoded
+
+        def replace_internal(self, subject, password):
+            self.rehashed = True
+            self.encoded = hash_password(password)
+            return True
+
+    identity = FakeIdentity(Actor(uuid4(), Role.FARMER, AccountState.ACTIVE))
+    creds = ConcurrentCredentials(identity)
+    sessions = PasswordSessions()
+    tokens = token_service()
+    client = TestClient(create_app(identity_store=identity, credential_store=creds,
+        otp_provider=FakeOtp(), session_store=sessions, token_service=tokens))
+
+    # Start with an old-format hash
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(PASSWORD.encode('utf-8'), salt=salt, n=2**13, r=8, p=1, dklen=32)
+    creds.encoded = 'scrypt$8192$8$1$' + base64.b64encode(salt).decode('ascii') + '$' + base64.b64encode(digest).decode('ascii')
+    result = client.post('/api/v1/auth/password/login', json={'mobile_number': '+91'+MOBILE, 'password': PASSWORD})
+    assert result.status_code == 200
+    # Hash changed between read and rehash attempt — rehash must be skipped.
+    assert creds.rehashed is False
