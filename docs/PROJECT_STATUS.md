@@ -53,7 +53,7 @@
 | Holding website (static) | Files present; not verified live | `site/holding/` `[VERIFIED — files exist]` |
 | Phase 1 security audit (D2-02) | Completed via code review; findings classified, pending owner approval | `backend/app/auth.py`, `passwords.py`, `credentials.py`, `identity.py`, `postgres_auth.py`, `main.py`, `migrations/`, `backend/tests/postgres_test_guard.py`, `web/lib/server-auth.ts`, `mobile/src/auth/client.ts` `[CODE REVIEW COMPLETE]` |
 
-**Test baseline:** `python -m pytest backend/tests -q` → **154 passed, 9 skipped (guarded PostgreSQL), 0 failed** on 2026-12-02 `[VERIFIED]`.
+**Test baseline:** `python -m pytest backend/tests -q` → **154 passed, 10 skipped (guarded PostgreSQL), 0 failed** on 2026-12-02 `[VERIFIED]`.
 
 ---
 

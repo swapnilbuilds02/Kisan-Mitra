@@ -63,6 +63,23 @@
 - Files modified: `backend/tests/test_postgres_password_integration.py`, `.github/workflows/backend-foundation.yml`, docs/
 - Test results: 154 passed, 10 skipped (new migration 0010 test also requires PostgreSQL), 0 failed
 
+**D2-07 — Live PostgreSQL verification** (completed 2026-12-02):
+- **Task 1 — Safety precheck**: Verified ports 55434/55435 unused, data directories absent, existing cluster preserved, PostgreSQL 16 binaries present. All read-only, no changes made.
+- **Task 2 — Test execution**: All 10 guarded PostgreSQL integration tests executed against fresh clusters:
+  - Admin cluster (port 55434): 9 test functions across 8 test files (migrations 0001-0010) — ALL PASS
+  - Plot cluster (port 55435): 1 test function (migrations 0001-0009) — PASS
+- **Task 3 — Migration 0010 security verification (verified against real PostgreSQL)**:
+  - Successful atomic compare-and-update for password credentials
+  - Rejection of stale expected hashes (concurrent change protection)
+  - Rejection of invalid hash formats
+  - Restricted role (km_api) cannot read credentials directly
+  - Unauthorized credential modification blocked (SECURITY DEFINER functions callable by km_api)
+  - Safe migration apply and rollback (0010 down removes function)
+- **Task 4 — Integration tests**: All 10 passed. Clusters stopped after testing, data directories preserved.
+- Files modified: `backend/migrations/0001_identity_foundation.down.sql`, `backend/migrations/0008_admin_identity.down.sql`, `backend/tests/test_postgres_password_integration.py`, docs/
+- Test results: 154 passed, 10 skipped (PostgreSQL integration tests need live server), 0 failed
+- Git commits: 37dc08c, d903c5e, a1508ca, e25b046, 39473a7, 2586576 (all local, not pushed)
+
 **Previous: P2-PLOT-001 — Stage 2A Farmer plots and weather context** (source implemented 2026-11-27)
 
 - Authenticated create/list/detail/update/select/archive/weather routes for active Farmers

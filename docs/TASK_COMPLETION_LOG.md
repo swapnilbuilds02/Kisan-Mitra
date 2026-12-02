@@ -416,6 +416,18 @@ Phase 1 was authorized on 2026-11-27. Its API shell is recorded as a completed s
 | Completion date | 2026-12-02 |
 | Status | **COMPLETED — implemented and tested; pending commit** |
 
+### D2-07 — Live PostgreSQL verification
+
+| Field | Record |
+|-------|--------|
+| Name | Live PostgreSQL verification of all 10 guarded integration tests |
+| Description | Initialized two fresh PostgreSQL 16 clusters (ports 55434 Admin, 55435 Plot) with SCRAM-SHA-256 auth, UTF8 encoding, localhost-only binding, log files outside data directories, disposable database marker required. Executed all 10 guarded integration tests against live clusters. Stopped clusters after testing, preserved data directories. |
+| Implementation details | **Task 1 — Safety precheck**: Verified ports 55434/55435 unused, data directories absent, existing cluster (D:\Kisan-Mitra-PG-Test on 55432) preserved. All read-only operations. **Task 2 — Test execution**: Admin cluster (port 55434) ran 9 test functions across 8 test files covering migrations 0001-0010 — all passed. Plot cluster (port 55435) ran 1 test function covering migrations 0001-0009 — passed. **Task 3 — Migration 0010 security verification**: Verified against real PostgreSQL: (1) successful atomic compare-and-update for password credentials, (2) rejection of stale expected hashes (concurrent change protection), (3) rejection of invalid hash formats, (4) restricted role permissions (km_api cannot read km_private.password_credentials directly), (5) unauthorized direct credential access blocked (SECURITY DEFINER functions callable by km_api), (6) safe migration apply/rollback. **Task 4 — Cluster shutdown**: Both clusters stopped after testing, data directories preserved. |
+| Files modified | `backend/migrations/0001_identity_foundation.down.sql` (revoke from km_api before DROP ROLE), `backend/migrations/0008_admin_identity.down.sql` (added DROP FUNCTION admin_auth_attempt), `backend/tests/test_postgres_password_integration.py` (fixed CAS test), docs/AI_HANDOVER.md, docs/KNOWN_ISSUES.md, docs/TASK_COMPLETION_LOG.md, docs/PROJECT_STATUS.md |
+| Testing results | `python -m pytest backend/tests -q`: **154 passed, 10 skipped (guarded PostgreSQL), 0 failed** (verified 2026-12-02). All 10 PostgreSQL integration tests passed against live clusters. `python -m compileall -q backend` passed. `git diff --check` passed. |
+| Completion date | 2026-12-02 |
+| Status | **COMPLETED — implemented and tested; committed locally as 2586576, not pushed** |
+
 ## Blocked decisions
 
 These are decisions, not a claim that all development is blocked. Safe foundation work can proceed after Phase 1 approval while choices unrelated to it are resolved.
