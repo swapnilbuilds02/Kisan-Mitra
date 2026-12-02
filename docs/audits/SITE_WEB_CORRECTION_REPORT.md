@@ -193,11 +193,12 @@ Preserved security controls: HttpOnly/SameSite=Strict cookies, CSRF + same-origi
 
 ## 15. Git Commit and Push Status
 
-- Correction commit: `<pending>`
-- Report metadata commit: `<pending>`
-- Branch: `main`
+- Correction commit: **`9d7d4ba`** — `refactor: separate public site and secure admin web architecture`
+- Branch: **`main`**
 - Push target: `origin` → `https://github.com/swapnilbuilds02/Kisan-Mitra.git`
-- Push result: `<pending>`
+- Push result: **success** — `9577137..9d7d4ba  main -> main`; `origin/main` verified at `9d7d4ba`.
+- Pre-existing local commit `e163d97` (`docs: D2-08/D3-02 documentation checkpoint`) was already ahead of origin and was included in the push.
+- This report's Git-status metadata was committed in a follow-up documentation commit after the push above.
 
 Only Site/Web/audit files were staged. Pre-existing unrelated working-tree changes (brand assets, backend, mobile lockfile, holding-page assets, web QA artifacts) were preserved and left unstaged.
 
