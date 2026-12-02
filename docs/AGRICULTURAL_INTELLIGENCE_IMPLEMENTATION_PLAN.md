@@ -101,3 +101,75 @@
 | Citations | Grounded answers cite KB chunks with document title, version, page/row, effective date |
 
 **Planning note:** This outline references pgvector as an evaluated option (per existing plan). Final selection requires disposable PostgreSQL benchmarking for recall and tenant filtering before Phase 2 implementation.
+
+## Appendix B — Owner-approved RAG requirements and planning checkpoint (2026-12-03)
+
+**Status:** Requirements approved by the owner; architecture and products below are proposals for research and later approval. This is documentation only. Phase 1 gates and the approved phase order remain in force. No Phase 2 or RAG code, dependency, live provider, private document, or production migration is authorized by this checkpoint. The owner will provide the local path to the initial agricultural collection **after** controlled ingestion and retrieval pipelines are ready; do not request it now. Use synthetic and suitably licensed public samples for development.
+
+### B.1 Required product and trust boundaries
+
+- The Owner/Admin Next.js dashboard must include a complete Knowledge Management module using the existing Kisan Mitra AI design system. Normal PDF, DOCX, TXT, and supported scanned-document uploads must work in the dashboard without source edits, shell commands, or coding assistance. Scope/crop/source metadata, bulk upload, processing status, extracted text/table preview, review, approve/reject, publish/unpublish, retry, versions, retrieval playground, and monitoring belong in this module. Delegated Admin powers remain subject to DEC-003; Owner authority is explicit.
+- Use one centralized FastAPI backend and four logical scopes: common agricultural knowledge, Shop-private knowledge, Consultant-private knowledge, and farmer-specific structured context. The last is authoritative per-farmer data, not a shared document corpus. Enforce actor, relationship, entitlement, consent, consultant override, publication, effective/withdrawn state, and version rules in backend services and database access. A prompt is never an authorization boundary.
+- Apply authorization at upload, quarantine/original storage, processing metadata, chunks/indexes, retrieval, reranking, assembled context, cache lookup/write/invalidation, citations, and signed download. Recheck access when a result or download is delivered. Revocation/unpublication must deny new reads immediately and invalidate or bypass stale caches. Preserve existing farmer relationships, consultant priority, subscriptions, audit, and historical data policies; do not infer unresolved former-partner visibility.
+- Only **published, currently valid, currently authorized** document versions may enter answer retrieval. Review previews and retrieval playground access must be separately authorized and unmistakably marked as non-published; unpublished content cannot feed generation. Keep immutable originals and versions, auditable transitions, idempotent jobs, bounded retries, dead-letter/failure review, reprocessing, deletion/withdrawal, and retention rules. Physical purge timing requires a later retention decision.
+
+### B.2 Proposed data flow and invariants
+
+1. Authorized upload or local importer creates an idempotency key and SHA-256 checksum, validates type by content/signature and parser limits, stores the original in a private quarantine area, and records actor, tenant scope, crop, source, license, version, and integrity metadata. Duplicate policy is scope-aware: identical bytes may be detected globally, but one tenant must never learn another tenant's document exists. Malware or validation failure remains quarantined and cannot be previewed or indexed.
+2. A background job with a durable state machine and bounded retry budget scans, extracts text and tables, performs Marathi/Hindi/English OCR when needed, records page/row coordinates and confidence, and sends failures to manual review. Parser and OCR workers must be sandboxed with resource/time limits; do not send confidential bytes to cloud processors without specific approval.
+3. Agricultural structure-aware chunking preserves crop/variety, crop stage, disease/pest, nutrient/product, dose with units, application method, region, language, publication, source page/row, version, effective dates, scope, and review state. Do not split a dosage from its units or conditions. Embeddings and lexical indexes inherit the same authorization and publication identifiers.
+4. Human review compares original and extracted content, checks source quality, license, conflicts, OCR/table uncertainty and agronomic safety, then approves and separately publishes a specific immutable version. Rejection, withdrawal, supersession, expiry and reprocessing are audited transitions. Publishing cannot silently promote a new version.
+5. Retrieval filters authorized published candidates at the data boundary before lexical/vector search; a bounded hybrid result is reranked, reauthorized, and assembled with provenance. Exact search is the initial benchmark; HNSW is optional only after filtered recall and latency tests. A multilingual keyword strategy must be tested with Marathi morphology and transliteration. Reciprocal Rank Fusion is a candidate, not selected policy.
+6. Extend the existing `AIRouter` for grounded Gemini generation only after DEC-005, consent, entitlement, quota and safety gates. Validate every cited claim against accessible chunks and source coordinates, keep source language/units intact, refuse insufficient or conflicting evidence, and route severe uncertainty to qualified human review. Never invent pesticide dosages, fertilizer quantities, treatment schedules or unapproved mixtures.
+
+**Proposed schema concepts, not migrations:** immutable document/version records; private object references; scope-specific ownership and publication grants; processing jobs/attempts; extraction and OCR artifacts; chunks and per-model embeddings; review/publication events; retrieval/citation audit. Use existing PostgreSQL identity, relationship, audit and plot structures. Resolve DEC-SCHEMA-001 before new tables. Evaluate restricted-role functions/RLS together, including search and vector index behavior; never rely on API-only predicates.
+
+### B.3 Local initial-collection importer (later task)
+
+The future importer accepts an **explicitly supplied** folder path and uses the same validation, quarantine, deduplication, extraction, review and publication services as dashboard uploads. Dry-run inventory reports count/type/size/checksum candidates without creating documents; scope mapping and Owner confirmation precede writes. Persist resumable checkpoints, per-file progress and failure reports. It must not publish automatically or send confidential data to any external provider. The owner has not supplied the path and no personal folder should be accessed during planning.
+
+### B.4 Research plan — all selections pending verification
+
+Use official product documentation and primary papers, pinned versions, reproducible benchmarks and license/model cards. For each candidate record license and redistribution restrictions, runtime/dependency versions, CPU/GPU/RAM and disk needs, Marathi/Hindi/English quality, security/privacy, local versus cloud cost, failure modes, and maintenance burden. All current cost, limit, license and compatibility claims are **unverified in this checkpoint**; no tool or model is selected by popularity.
+
+| Question | Candidates and evidence to collect | Decision test |
+| --- | --- | --- |
+| Storage and vector search | PostgreSQL/pgvector official version docs; exact scan versus HNSW under tenant/publication filters | Recall@k, p95 latency, index size, updates, filtered-result leakage and revocation |
+| Lexical and hybrid | PostgreSQL FTS with Marathi normalization/transliteration alternatives; lexical+vector fusion including RRF | Marathi/Hindi/English and code-mixed gold queries; exact names, units and citations |
+| Parsing and OCR | Docling, PyMuPDF and alternate PDF/DOCX parsers; Marathi/Hindi/English OCR engines | Tables, page coordinates, scanned pages, unsafe files, throughput, hardware/license |
+| Embedding and reranking | BGE-M3, multilingual E5 and alternatives; multilingual rerankers | Model-card terms, dimensions/token limits, cross-language recall, dose/unit fidelity, local hardware |
+| Workers and objects | PostgreSQL-backed jobs versus a queue; local private files versus approved S3-compatible storage | Crash recovery, idempotency, antivirus, encryption, signed download, backup and operational cost |
+| Provider and evaluation | Gemini official privacy/limits/billing; Ragas, Promptfoo, Langfuse; OWASP RAG guidance | DEC-005 and consent; data processor review, licensing, redacted telemetry, injection/citation tests |
+
+Build a synthetic and licensed-public bilingual/trilingual evaluation set with tenant leakage, revocation, poisoned documents, stale versions, conflicting advice, OCR/table errors, citation forgery, and no-evidence questions. Agronomists must review dosage and treatment safety. Set measured acceptance thresholds before rollout; report actual confidence intervals and failures, never a fabricated 9.9/10 score.
+
+### B.5 Ordered work inventory (RAG-00 through RAG-21)
+
+These are **planned task IDs, not implementation authorization**. RAG-00 is the next RAG planning/research task after this checkpoint; Phase 1 gate closure remains the next approved development work. Each implementation task needs the applicable phase gate, owner decisions, and negative tenant tests.
+
+| ID | Task | Required exit evidence |
+| --- | --- | --- |
+| RAG-00 | Research and decision matrix | Primary-source, pinned-version, license, hardware, cost, privacy and benchmark plan |
+| RAG-01 | Infrastructure readiness | Disposable PostgreSQL, private storage, malware scanner and worker threat model |
+| RAG-02 | Tenant knowledge schema | Scope/version/publication RLS and restricted-role cross-tenant tests |
+| RAG-03 | Storage and upload API | Owner authorization, quarantine, validation, SHA-256, deduplication and signed download tests |
+| RAG-04 | Admin Knowledge Management dashboard | Existing design system, upload/bulk metadata, status, review and accessibility checks |
+| RAG-05 | Processing workers | Durable idempotent jobs, bounded retries, recovery and audit tests |
+| RAG-06 | Document extraction | PDF/DOCX/TXT text and provenance fidelity tests |
+| RAG-07 | OCR and table extraction | Marathi/Hindi/English scan and table quality review |
+| RAG-08 | Agricultural chunking | Units, conditions, structure and source-span preservation tests |
+| RAG-09 | Multilingual embeddings | Model compatibility, isolation, versioning and measured benchmark |
+| RAG-10 | Semantic retrieval | Published/authorized-only exact baseline and recall tests |
+| RAG-11 | Hybrid retrieval | Marathi lexical and vector fusion benchmark, filtered recall |
+| RAG-12 | Multilingual reranking | Bounded rerank, source fidelity and latency benchmark |
+| RAG-13 | Tenant isolation verification | End-to-end cross-tenant, revocation, cache, citation and download negative tests |
+| RAG-14 | Local bulk importer | Explicit-path dry run, confirmation, resume, failure report; shared ingestion service |
+| RAG-15 | Publication and versioning | Review, approve/reject, publish/unpublish, reprocess, withdrawal and audit tests |
+| RAG-16 | Gemini grounded generation | DEC-005, consent/quota/kill-switch and no-paid-fallback tests |
+| RAG-17 | Agricultural safety | Conflicts, source ranking, dosage/unit checks, no-evidence refusal, agronomist sign-off |
+| RAG-18 | RAG playground and monitoring | Authorized diagnostics, redacted logs and published-only generation tests |
+| RAG-19 | Actual document ingestion | Owner supplies path only after pipeline readiness; controlled import/review, no auto-publication |
+| RAG-20 | Evaluation | Retrieval, citation, language, safety, latency, leakage and farmer test results |
+| RAG-21 | Mobile integration | Entitlement/relationship-aware cited answers, localization and device verification |
+
+**Dependency note:** RAG-02 and RAG-03 include security before any ingestion; RAG-13 is a formal verification milestone, not the first tenant test. RAG-15 defines the publication state machine before RAG-10 can serve live answers even though its numbered milestone follows importer work. RAG-16–21 remain gated by Phase 1/roadmap prerequisites and owner approvals. The separate 9-step schedule pipeline is unchanged.

@@ -157,3 +157,9 @@ Phases 2–7 per `docs/PHASED_IMPLEMENTATION_ROADMAP.md` and `docs/DEVELOPMENT_R
 ## 11. Known Issues
 
 See `docs/KNOWN_ISSUES.md` for the full register (trust-boundary security concern, logout revocation, AI quota/cache, PostgreSQL verification, frontend build, GitHub sync, branding contradictions).
+
+## 12. RAG planning checkpoint (2026-12-03)
+
+Owner-approved Knowledge Management and secure multi-tenant RAG requirements are recorded in the master spec and agricultural intelligence plan Appendix B. RAG-00–RAG-21 are **planned**, none implemented by this checkpoint. The initial agricultural document location has not been provided and will be requested only after controlled pipeline readiness. No private documents were accessed or uploaded.
+
+Phase 1 remains open. Records disagree about earlier PostgreSQL and frontend verification: `AI_HANDOVER.md` D2-07/D2-08 and `QUALITY_GATES.md` report 10/10 disposable-DB integration passes and web/mobile checks, while older status rows above still say unexecuted. Treat the dated D2 evidence as historical reports requiring a fresh gate reconciliation against the current worktree; do not silently mark current acceptance closed. Live OTP sender, approved consent wording, production key operations, pending decisions, CI/Git sync and repository privacy/push authorization remain open. Stage 2B remains stopped; Phase 2 code is not authorized here.

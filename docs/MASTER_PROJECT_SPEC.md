@@ -134,3 +134,11 @@ Do not invent owner approvals. Only the login policy and plot-management superse
 | AI Implementation Plan | Agricultural intelligence track | `docs/AGRICULTURAL_INTELLIGENCE_IMPLEMENTATION_PLAN.md` |
 | External Eng References | build-your-own-x index | `docs/EXTERNAL_ENGINEERING_REFERENCES.md` |
 | Brand Rules | Logo, color, usage | `brand/BRAND.md` |
+
+## 6. Owner-approved Knowledge Management and RAG requirements (2026-12-03)
+
+The Owner/Admin dashboard must offer direct PDF, DOCX, TXT and supported scanned-document upload and bulk upload without code edits or shell commands. It must support scope/crop/source metadata, processing progress, extracted text/table preview, review, approve/reject, publish/unpublish, retry, versions, retrieval playground and monitoring in the existing design system. Delegated Admin powers still require DEC-003.
+
+The backend must provide secure multilingual hierarchical hybrid RAG across common, Shop-private, Consultant-private and individual farmer structured scopes. Authorization applies to ingestion, storage, processing, retrieval, context, cache, citations and download; only published, currently valid and authorized source versions may ground answers. Preserve farmer relationship, consultant override, subscription, consent, audit and revocation policies. Require source page/publication/version and crop/variety/stage/disease/pest/nutrient/product/dosage/unit/application/region/language provenance. Conflicts or insufficient evidence must produce safe non-fabricated responses and qualified agronomist review.
+
+The owner will provide the local initial collection location only after ingestion and retrieval are ready for controlled testing. Development uses synthetic and appropriately licensed public samples. A later explicit-path bulk importer must share dashboard ingestion, support dry run, scope confirmation, duplicates, resume, progress/failures, and never auto-publish or send confidential data to external processors. Detailed pipeline, research and ordered tasks: [Agricultural intelligence plan](AGRICULTURAL_INTELLIGENCE_IMPLEMENTATION_PLAN.md#appendix-b--owner-approved-rag-requirements-and-planning-checkpoint-2026-12-03). This approves requirements and planning, not a technology choice or Phase 2 implementation.

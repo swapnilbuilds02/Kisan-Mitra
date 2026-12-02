@@ -139,3 +139,11 @@ Use OWASP ASVS, AISVS, MASVS, NIST SSDF, and other appropriate engineering stand
 - `python -m pytest backend/tests -q` → **154 passed, 10 skipped (guarded PostgreSQL), 0 failed** (local, 2026-12-02)
 - PostgreSQL integration tests: NOT executed (no PostgreSQL server running; server exists at port 55432, psycopg 3.3.9 installed)
 - Frontend builds: NOT executed (npm registry reachable, node_modules exist, builds not yet run)
+
+## Permanent RAG owner requirements (2026-12-03)
+
+The Owner requires a complete Knowledge Management module in the existing Owner/Admin web dashboard. Normal PDF, DOCX, TXT and supported scanned-document uploads, bulk upload, review, publication, versioning, progress, previews, retries, retrieval playground and monitoring must require no code edit, PowerShell or coding assistance. The authoritative detailed requirements, proposed architecture, research plan and RAG-00–RAG-21 work inventory are in `docs/AGRICULTURAL_INTELLIGENCE_IMPLEMENTATION_PLAN.md` Appendix B. Preserve all previously approved business, consent, relationship, consultant override, subscription, audit and revocation policies.
+
+Use one centralized backend with common, Shop-private, Consultant-private and farmer-specific structured scopes. Enforce tenant access at ingestion, storage, retrieval, cache, context, citation and download boundaries. Only published, valid, currently authorized knowledge may enter answer generation. Never invent agricultural dosages or recommendations. The Owner will supply the initial collection's local folder path **only after** the pipeline is ready for controlled testing; do not request or access it now. Use synthetic and appropriately licensed public samples first. The future importer takes an explicitly supplied path, reuses dashboard ingestion, and never automatically publishes or sends confidential documents externally.
+
+This instruction authorizes **planning/documentation only**. Do not start Phase 2, install dependencies, alter auth/database behavior, use paid APIs, or activate external AI. Technology candidates are proposals pending primary-source research, benchmarking and required Owner decisions. Keep Phase 1 gates visible. A scoped local planning commit is authorized; push requires repository privacy verification, connectivity and explicit Owner authorization.

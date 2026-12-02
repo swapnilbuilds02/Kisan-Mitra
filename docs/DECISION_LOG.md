@@ -128,3 +128,9 @@ The following are recorded so no future model assumes approval:
 - No actual Owner account has been provisioned in the repository.
 - No frontend (mobile/web) build has been verified.
 - No branding change (logo, color, name) beyond the working-tree replacement is approved as deployed.
+
+## 6. Owner RAG directive (2026-12-03)
+
+**Approved requirements:** Complete Owner/Admin Knowledge Management dashboard for direct PDF/DOCX/TXT/supported scanned uploads; secure shared ingestion and future explicit-path importer; common/Shop/Consultant/farmer-specific scopes; authorization at every data boundary; human review and publication before answer retrieval; multilingual hybrid RAG, citations, agricultural safety and evaluation. The owner supplies the initial local collection path only after pipeline readiness. No private collection or paid provider is authorized for this planning checkpoint.
+
+**Proposed, not approved choices:** pgvector exact/HNSW index policy; Marathi FTS and RRF; Docling/PyMuPDF/OCR engines; BGE-M3/E5/rerankers; worker and storage products; Ragas/Promptfoo/Langfuse. Primary-source research, pinned versions, licensing, hardware, privacy and cost verification precede selection. Existing DEC-002/003/004/005, DEC-CONSENT-001 and DEC-SCHEMA-001 remain open. No Phase 2 implementation approval is inferred.

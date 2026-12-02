@@ -17,6 +17,12 @@
 | External reference | `D:\Kisan-Mitra-References\build-your-own-x` (indexed in `docs/EXTERNAL_ENGINEERING_REFERENCES.md`) |
 | Recovery evidence | `RECOVERY_WORKSPACE/` — do not `git add .` while this folder is inside the repo; preserve all recovery evidence |
 
+### 2026-12-03 RAG documentation checkpoint (read before older task summaries)
+
+Owner authorized **planning/documentation only** for permanent RAG requirements. Appendix B of `docs/AGRICULTURAL_INTELLIGENCE_IMPLEMENTATION_PLAN.md` now defines the full Knowledge Management dashboard, four logical knowledge scopes, secure upload-to-publication pipeline, local importer, research plan and RAG-00–RAG-21 inventory. `AGENTS.md`, master spec, integration roadmap, decision log and project status mirror the directive. The owner will provide the initial agricultural document folder only after pipelines are ready for controlled testing; do not request it now. Use synthetic and appropriately licensed public samples. No Phase 2/RAG application changes, dependency installs, private document access, paid API calls or push were authorized.
+
+**Current checkpoint:** Phase 1 gates remain open, Stage 2B stopped. D2-07/D2-08 report disposable PostgreSQL integration and frontend checks, but older status/handover sections conflict; reconcile fresh evidence before closure. Live OTP, consent wording, production key operations, DEC-002/003/004/005, DEC-CONSENT-001, DEC-SCHEMA-001, CI/Git sync and repo privacy/push authorization remain visible. The worktree had extensive unrelated pre-existing backend, brand, site and web changes at this checkpoint; do not stage or overwrite them. **Exact next approved development task:** reconcile and close remaining Phase 1 gates under the approved roadmap. **Next RAG planning task:** RAG-00 primary-source research and decision matrix, after this documentation checkpoint; implementation remains gated.
+
 ---
 
 ## 2. Last Completed Task
