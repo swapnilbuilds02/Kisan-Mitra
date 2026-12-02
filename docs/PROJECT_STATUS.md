@@ -53,7 +53,7 @@
 | Holding website (static) | Files present; not verified live | `site/holding/` `[VERIFIED — files exist]` |
 | Phase 1 security audit (D2-02) | Completed via code review; findings classified, pending owner approval | `backend/app/auth.py`, `passwords.py`, `credentials.py`, `identity.py`, `postgres_auth.py`, `main.py`, `migrations/`, `backend/tests/postgres_test_guard.py`, `web/lib/server-auth.ts`, `mobile/src/auth/client.ts` `[CODE REVIEW COMPLETE]` |
 
-**Test baseline:** `python -m pytest backend/tests -q` → **154 passed, 10 skipped (guarded PostgreSQL), 0 failed** on 2026-12-02 `[VERIFIED]`.
+**Test baseline:** `python -m pytest backend/tests -q` → **162 passed, 13 skipped (guarded PostgreSQL), 0 failed** on 2026-12-03 `[VERIFIED]`.
 
 ---
 
@@ -85,8 +85,8 @@ Phases 2–7 per `docs/PHASED_IMPLEMENTATION_ROADMAP.md` and `docs/DEVELOPMENT_R
 
 | Check | Result |
 |-------|--------|
-| Python unit tests | 142 passed, 0 failed `[VERIFIED 2026-12-02]` |
-| PostgreSQL integration tests | 9 guarded skipped — Two isolated PostgreSQL 16 clusters required (Admin port 55432, Plot port 55433 locally; CI uses 5432/5433); `psycopg` 3.3.9 installed; guard unit tests pass `[VERIFIED — not run on live DB]` |
+| Python unit tests | 162 passed, 0 failed `[VERIFIED 2026-12-03]` |
+| PostgreSQL integration tests | 13 guarded skipped — Two isolated PostgreSQL 16 clusters required (Admin port 55434, Plot port 55435 locally; CI uses 5432/5433); `psycopg` 3.3.9 installed; guard unit tests pass `[VERIFIED — not run on live DB]` |
 | Frontend type checks / builds | Source written; not yet run — `node_modules` exist, npm registry reachable `[VERIFIED — not run]` |
 | Mobile device tests | Not run |
 | CI (GitHub Actions) | Workflow prepared; never run from this working tree `[VERIFIED — not run]` |
