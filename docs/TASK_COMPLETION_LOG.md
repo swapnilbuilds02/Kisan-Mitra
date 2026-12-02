@@ -428,6 +428,18 @@ Phase 1 was authorized on 2026-11-27. Its API shell is recorded as a completed s
 | Completion date | 2026-12-02 |
 | Status | **COMPLETED — implemented and tested; committed locally as 2586576, not pushed** |
 
+### D2-08 — Foundation Acceptance
+
+| Field | Record |
+|-------|--------|
+| Name | Phase 1 foundation acceptance — evidence check, owner decision register, git readiness, acceptance checklist, Phase 2 RAG outline |
+| Description | Added concurrent password reset vs rehash test and cross-user credential modification prevention test to `test_postgres_password_integration.py`. Expanded `DECISION_LOG.md` section 4 with detailed owner decision options for DEC-002, DEC-003, DEC-004, DEC-005, DEC-CONSENT-001, DEC-SCHEMA-001. Verified git readiness (branch main, 7 local commits ahead of origin/main, no secret scanning issues). Updated `QUALITY_GATES.md` section 7 with actual acceptance results. Added Phase 2 multi-tenant RAG architecture outline to `AGRICULTURAL_INTELLIGENCE_IMPLEMENTATION_PLAN.md` Appendix A (planning only, not implemented). |
+| Implementation details | **Task A — Evidence check**: Verified simultaneous password reset vs rehash using independent DB connections (exactly one CAS succeeds); verified cross-user credential modification prevention (km_api cannot modify another user's hash without knowing it). Added `test_concurrent_password_reset_vs_rehash` and `test_cross_user_credential_modification_prevention`. **Task B — Decision register**: Detailed options, recommendations, reasons, impacts for DEC-002 (Free medicine access), DEC-003 (Delegated Admin permissions), DEC-004 (Subscription expiry/IVR quota/former-partner visibility), DEC-005 (Gemini tier/billing), DEC-CONSENT-001 (consent wording), DEC-SCHEMA-001 (schema normalization). **Task C — Git readiness**: Verified branch main, remote configured but unreachable, 7 local commits ahead of origin/main, no secret scanning issues. **Task D — Acceptance checklist**: G-EXIT-01 pass (154 tests), G-EXIT-02 pass (10/10 PostgreSQL integration), G-EXIT-03 pass (Web build 18 routes), G-EXIT-04 pass (Mobile typecheck), G-EXIT-05 partial (code review complete, SAST pending). **Task E — RAG outline**: Appendix A with tenant model, PostgreSQL+pgvector design, relationship-based retrieval, Marathi/English embeddings, document approval/versioning, Gemini gated. |
+| Files modified | `backend/tests/test_postgres_password_integration.py`, `backend/migrations/0001_identity_foundation.down.sql`, `backend/migrations/0008_admin_identity.down.sql`, `docs/AGRICULTURAL_INTELLIGENCE_IMPLEMENTATION_PLAN.md`, `docs/DECISION_LOG.md`, `docs/QUALITY_GATES.md`, `docs/AI_HANDOVER.md`, `docs/PROJECT_STATUS.md`, docs/TASK_COMPLETION_LOG.md |
+| Testing results | `python -m pytest backend/tests -q`: **154 passed, 10 skipped (guarded PostgreSQL), 0 failed** (verified 2026-12-02). `python -m compileall -q backend` passed. `git diff --check` passed. |
+| Completion date | 2026-12-02 |
+| Status | **COMPLETED — implemented and tested; pending commit** |
+
 ## Blocked decisions
 
 These are decisions, not a claim that all development is blocked. Safe foundation work can proceed after Phase 1 approval while choices unrelated to it are resolved.

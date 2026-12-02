@@ -80,6 +80,16 @@
 - Test results: 154 passed, 10 skipped (PostgreSQL integration tests need live server), 0 failed
 - Git commits: 37dc08c, d903c5e, a1508ca, e25b046, 39473a7, 2586576 (all local, not pushed)
 
+**D2-08 — Foundation Acceptance** (completed 2026-12-02):
+- **Task A — Final evidence check**: Verified concurrent password reset vs rehash using independent DB connections (exactly one CAS succeeds); verified cross-user credential modification prevention (km_api cannot modify another user's hash without knowing it). Added `test_concurrent_password_reset_vs_rehash` and `test_cross_user_credential_modification_prevention` to `test_postgres_password_integration.py`.
+- **Task B — Owner decision register**: Expanded `docs/DECISION_LOG.md` section 4 with detailed options, recommended options, reasons, and impacts for DEC-002, DEC-003, DEC-004, DEC-005, DEC-CONSENT-001, DEC-SCHEMA-001.
+- **Task C — Git readiness**: Verified branch (main), remote (configured but unreachable), 7 local commits ahead of origin/main, no secret scanning issues in changed files.
+- **Task D — Phase 1 acceptance checklist**: Updated `docs/QUALITY_GATES.md` section 7 with actual results (154 pass, 10 skip; 10/10 PostgreSQL integration tests pass; Web build passes; Mobile typecheck passes).
+- **Task E — Phase 2 RAG architecture outline**: Added Appendix A to `docs/AGRICULTURAL_INTELLIGENCE_IMPLEMENTATION_PLAN.md` with multi-tenant RAG architecture outline (tenant model, PostgreSQL+pgvector, relationship-based retrieval, Marathi/English embeddings, document approval/versioning, Gemini gated).
+- Files modified: `backend/tests/test_postgres_password_integration.py`, `backend/migrations/0001_identity_foundation.down.sql`, `backend/migrations/0008_admin_identity.down.sql`, `docs/AGRICULTURAL_INTELLIGENCE_IMPLEMENTATION_PLAN.md`, `docs/DECISION_LOG.md`, `docs/QUALITY_GATES.md`, docs/AI_HANDOVER.md, docs/PROJECT_STATUS.md, docs/TASK_COMPLETION_LOG.md
+- Test results: 154 passed, 10 skipped (guarded PostgreSQL), 0 failed
+- Git commits: 37dc08c, d903c5e, a1508ca, e25b046, 39473a7, 2586576, a0ab873 (all local, not pushed)
+
 **Previous: P2-PLOT-001 — Stage 2A Farmer plots and weather context** (source implemented 2026-11-27)
 
 - Authenticated create/list/detail/update/select/archive/weather routes for active Farmers
@@ -212,11 +222,12 @@ Key files: `backend/app/main.py` (plot routes), `backend/app/plots.py`, `backend
 
 | Check | Result |
 |-------|--------|
-| `python -m pytest backend/tests -q` | 154 passed, 9 skipped (guarded PostgreSQL), 0 failed (local, 2026-12-02) `[VERIFIED]` |
+| `python -m pytest backend/tests -q` | 154 passed, 10 skipped (guarded PostgreSQL), 0 failed (local, 2026-12-02) `[VERIFIED]` |
 | `python -m compileall -q backend` | Passed `[VERIFIED]` |
 | `git diff --check` | Passed `[VERIFIED]` |
-| PostgreSQL integration tests | 9 skipped — no server running at last check; PostgreSQL 16 on port 55432 and psycopg 3.3.9 installed `[VERIFIED — not run]` |
-| Frontend type checks / builds | Source written — not run; npm registry reachable; `node_modules` exist for web and mobile `[VERIFIED — not run]` |
+| PostgreSQL integration tests | **10/10 passed** on fresh clusters (ports 55434 Admin, 55435 Plot) — migrations 0001-0010 verified including CAS migration `[VERIFIED — live database]` |
+| Frontend type checks / builds | Web TypeScript clean; Next.js build all 18 routes `[VERIFIED]` |
+| Mobile type checks / Expo config | Mobile TypeScript clean; Expo config valid `[VERIFIED]` |
 | CI | Workflow prepared, never run `[VERIFIED — not run]` |
 
 Integration test procedure (when PostgreSQL is available): start two isolated PostgreSQL 16 clusters — Admin cluster on port 55432, Plot cluster on port 55433 — each with a dedicated `km_test_*` database marked with `KISAN_MITRA_DISPOSABLE_TEST_ONLY` comment. Set `KM_ALLOW_DISPOSABLE_DB_TESTS=YES` and `KM_TEST_DATABASE_URL` for each cluster, then run the nine guarded `test_postgres_*.py` files. Admin tests (migrations 0001-0008) run on the Admin cluster; Plot tests (migrations 0001-0009) run on the Plot cluster. See `docs/PHASE1_AUTH_DB_VERIFICATION.md`.
@@ -231,10 +242,10 @@ Integration test procedure (when PostgreSQL is available): start two isolated Po
 | Branch | `main`, up to date with `origin/main` (last commit `6c610e0`) |
 | Git writes | ACTIVE — `.git/index.lock` absent (verified 2026-12-02) |
 | GitHub connectivity | ACTIVE — `github.com:443` reachable (verified 2026-12-02) |
-| Commits/pushes pending | Yes — significant uncommitted changes (branding, backend, migrations, tests, docs) |
+| Commits/pushes pending | Yes — 7 local commits (37dc08c through a0ab873), not pushed |
 | Author | Swapnil <jeeswapnil002@gmail.com> |
 
-**Do not** run `git add .` while `RECOVERY_WORKSPACE/` is inside the repo. Stage specific approved paths only. Do not force push. Do not commit secrets, `.env`, database dumps, or recovery scripts. NO commits made during D2-02 — pending owner approval of security findings.
+**Do not** run `git add .` while `RECOVERY_WORKSPACE/` is inside the repo. Stage specific approved paths only. Do not force push. Do not commit secrets, `.env`, database dumps, or recovery scripts. Commits 37dc08c, d903c5e, a1508ca, e25b046, 39473a7, 2586576, a0ab873 are local, not pushed.
 
 ---
 

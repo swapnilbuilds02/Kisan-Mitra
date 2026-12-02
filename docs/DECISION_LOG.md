@@ -57,6 +57,66 @@ These are cross-document conflicts that must be reconciled by owner decision bef
 
 ---
 
+## 4.1 Owner Decision Register — Detailed Options
+
+### DEC-002: Free visibility of medicine/articles; whether Free access consumes quota
+
+| Field | Value |
+|-------|-------|
+| Existing policy | PRD §8.1 restricts Free to Schedule Search + Limited KB Chat only. Security matrix §3 and frontend spec grant Free read access to KB and medicine directory. Contradiction unresolved (CON-002). |
+| Options | A) Free = Schedule Search + Limited KB Chat only (PRD §8.1). No medicine/articles access. B) Free read access to medicine/articles without quota consumption. C) Free read access to medicine/articles with quota consumption (counts toward 3-use monthly limit). |
+| Recommended | Option A — aligns with PRD §8.1, resolves CON-002 contradiction, simplest to implement |
+| Impact | Blocks API screens, frontend medicine/articles pages, and quota tracking tests until decided |
+
+### DEC-003: Delegated Admin permission matrix
+
+| Field | Value |
+|-------|-------|
+| Existing policy | DEC-AUTH-001 approves login method for all roles. Stronger optional Admin factors are a recommendation, not mandatory MFA. |
+| Options | A) Delegated Admins = full Admin capabilities except Super Admin actions. B) Delegated Admins = limited to partner approval only (approve/reject/suspend/reactivate). C) Delegated Admins = configurable permission matrix set by Super Admin. |
+| Recommended | Option C — flexible, aligns with "Delegated Admin" concept, allows gradual rollout |
+| Impact | Blocks Admin credential provisioning and partner approval workflow until decided |
+
+### DEC-004: Exact subscription expiry instant (IST vs UTC), failed IVR call quota consumption, former-partner historical message visibility
+
+| Field | Value |
+|-------|-------|
+| Existing policy | DEC-SUB-001 specifies one calendar year from activation date, IST. Leap-year Feb-29 → next Feb 28. Early renewal extends from current expiry; lapsed renewal starts from new activation date. Exact IST expiry instant not specified. |
+| Options | A) Expiry at 00:00 IST on anniversary date. B) Expiry at exact activation timestamp on anniversary date. C) Expiry at 23:59:59 IST on day before anniversary. |
+| Failed IVR quota | Options: A) Failed IVR call does not consume daily quota. B) Failed IVR call consumes daily quota (1 call/day). |
+| Former-partner visibility | Options: A) Former partners (expired/suspended) lose all historical visibility. B) Former partners retain read-only historical visibility. |
+| Recommended | Option A for all three — simplest, most conservative, aligns with data preservation policy |
+| Impact | Blocks subscription engine, IVR worker, and partner data retention implementation |
+
+### DEC-005: Gemini project tier, quota, privacy and billing
+
+| Field | Value |
+|-------|-------|
+| Existing policy | DEC-AI-001 approves free-tier AI only, kill switch, KB-first routing. Actual Gemini project tier not verified. |
+| Options | A) Verify Gemini project is on Free tier before enabling any farmer-facing AI. B) Do not enable farmer-facing Gemini until paid tier confirmed acceptable. C) Enable Gemini with cost monitoring and automatic kill switch at quota limit. |
+| Recommended | Option A — aligns with DEC-AI-001 (free-tier AI only, 429 never triggers paid fallback) |
+| Impact | Blocks all external AI activation, farmer-facing AI features, and AI cost telemetry until verified |
+
+### DEC-CONSENT-001: Approved consent document wording and version
+
+| Field | Value |
+|-------|-------|
+| Existing policy | Migration 0006 seeds no approved consent document. Farmer onboarding completion fails closed until document installed. |
+| Options | A) Owner provides consent document text and version; migration seeds it. B) Consent document provided via separate admin upload; migration checks for installed document. C) Consent document provided via API endpoint; onboarding checks for acknowledged document. |
+| Recommended | Option A — simplest, migration-owned, aligns with existing migration 0006 design |
+| Impact | Blocks farmer onboarding completion until document installed and approved |
+
+### DEC-SCHEMA-001: Normalize single executable schema and table count
+
+| Field | Value |
+|-------|-------|
+| Existing policy | CON-003: architecture §6 says 24 tables; final review says 35; architecture document contains 48 CREATE TABLE statements. |
+| Options | A) Normalize to single executable schema; count all CREATE TABLE statements; document final count. B) Keep separate documents; accept table count discrepancy. |
+| Recommended | Option A — required before Phase 2 migrations to avoid schema drift |
+| Impact | Blocks Phase 2 migration planning until schema is normalized |
+
+---
+
 ## 5. Decisions Explicitly NOT Made
 
 The following are recorded so no future model assumes approval:

@@ -35,3 +35,69 @@
 - No actual Farmer data or private Consultant knowledge is uploaded to an external service during prototype preparation.
 
 **Recommended next isolated prototype:** build plot and weather-provider interfaces with fake adapters and agronomy evaluation fixtures, while Track A completes authentication verification and frontend builds. Do not apply Phase 2 migrations or activate live APIs in Stage 1F.
+
+## Appendix A — Phase 2 Multi-Tenant RAG Architecture Outline (Planning Only)
+
+**This section is a planning outline only. No Phase 2 implementation is authorized until Phase 1 gates close and the owner approves Phase 2.**
+
+### A.1 Knowledge Tenant Model
+
+| Tenant | Scope | Isolation Level | Access Control |
+|--------|-------|-----------------|----------------|
+| Common agricultural knowledge | All farmers | Global | Verified crop/pest/disease content; RLS by `tenant_scope = 'global'` |
+| Shop-specific | Assigned Shop's farmers | Shop-level | Shop ID scoped; farmer-shop relationship required |
+| Consultant-specific | Assigned Consultant's farmers | Consultant-level | Consultant ID scoped; farmer-consultant relationship required |
+| Farmer-specific context | Individual farmer | Farmer-level | Farmer's own plot context, pruning date, crop stage; farmer-scoped |
+
+### A.2 PostgreSQL + pgvector Design
+
+| Component | Implementation |
+|-----------|---------------|
+| Document storage | `km_private.knowledge_documents` with document_id, version, scope (global/shop/consultant), approved status |
+| Chunk storage | `km_private.knowledge_chunks` with chunk_id, document_id, chunk_text, source_offsets, embedding (pgvector) |
+| Vector index | pgvector HNSW/IVFFlat on `embedding` column with cosine distance |
+| Hybrid search | PostgreSQL full-text search (`to_tsvector`) + pgvector cosine similarity, combined with weighted scoring |
+| Tenant filtering | `WHERE scope = 'global' OR scope = 'shop' AND shop_id = X OR scope = 'consultant' AND consultant_id = Y` enforced at SQL level |
+| RLS | Row Level Security on `km_private.knowledge_chunks` with `km_api` having no direct table access; SECURITY DEFINER lookup functions only |
+
+### A.3 Secure Relationship-Based Retrieval
+
+1. **Farmer context:** Farmer's primary plot, pruning date, current crop stage, village/district
+2. **Shop relationship:** Shop's assigned farmers; shop-specific advisory content visible to linked farmers only
+3. **Consultant relationship:** Consultant's assigned farmers; consultant-specific prescriptions visible to linked farmers only
+4. **Relationship-based access:** A farmer can only access chunks where `scope = 'global'` OR `(scope = 'shop' AND shop_id IN (SELECT shop_id FROM farmer_shop_relationships WHERE farmer_id = X))` OR `(scope = 'consultant' AND consultant_id IN (SELECT consultant_id FROM farmer_consultant_relationships WHERE farmer_id = X))`
+5. **Revocation:** On relationship revocation, immediately invalidate cached results for that farmer-consultant/shop pair
+
+### A.4 Marathi and English Embeddings
+
+| Language | Embedding Model | Use Case |
+|----------|----------------|----------|
+| English | pgvector-compatible embedding model (to be selected) | Common agricultural knowledge, technical terms |
+| Marathi | Marathi-compatible embedding model (to be selected) | Farmer-facing answers, local crop names, Marathi queries |
+| Hybrid | Language detection on query; route to matching embedding index | Farmer asks in Marathi; receive Marathi response with English technical terms preserved |
+
+### A.5 Document Approval and Versioning
+
+| Aspect | Implementation |
+|--------|---------------|
+| Approval state | `approved_for_use BOOLEAN NOT NULL DEFAULT FALSE` on knowledge documents |
+| Versioning | `document_id + version` composite primary key; immutable document versions |
+| Review events | Audit trail: who approved, when, what changed |
+| Effective date | Document effective date stored; only effective documents served |
+| Withdrawal | `withdrawn_at TIMESTAMPTZ`; withdrawn chunks excluded from retrieval |
+| Citation | Every answer cites document title, version, page/row, effective date |
+
+### A.6 Gemini Grounded Answer Generation (Gated)
+
+| Gate | Requirement |
+|------|-------------|
+| DEC-005 | Gemini project tier, quota, privacy terms verified |
+| DEC-CONSENT-001 | Approved consent document installed and acknowledged by farmer |
+| Kill switch | `AI_ENABLED=false` disables all external AI calls |
+| 429 protection | Never triggers paid fallback; degrades gracefully |
+| Consent | Farmer consent required for external AI processing |
+| Quota | Reservation checked before call; no quota overrun |
+| Safety | No fabricated dosages; CIB/NRCG safety limits enforced |
+| Citations | Grounded answers cite KB chunks with document title, version, page/row, effective date |
+
+**Planning note:** This outline references pgvector as an evaluated option (per existing plan). Final selection requires disposable PostgreSQL benchmarking for recall and tenant filtering before Phase 2 implementation.
