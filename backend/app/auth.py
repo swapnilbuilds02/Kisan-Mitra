@@ -243,13 +243,11 @@ class AuthWorkflow:
         if not verify_password(password, encoded):
             raise AuthenticationError('INVALID_CREDENTIALS')
         # Rehash with current parameters if the stored hash uses weaker parameters.
-        # Re-read the hash first so a concurrent password reset or change is not
-        # overwritten; if the hash changed, skip rehash (retried next login).
-        if needs_rehash(encoded) and hasattr(credentials, 'replace_internal'):
+        # Uses a single atomic compare-and-update so a concurrent password reset
+        # or change is never silently overwritten by rehash-on-login.
+        if needs_rehash(encoded) and hasattr(credentials, 'compare_and_update_password_credential'):
             try:
-                current = credentials.password_hash(actor.id) if actor else None
-                if current == encoded:
-                    credentials.replace_internal(actor.id, password)
+                credentials.compare_and_update_password_credential(actor.id, encoded, password)
             except Exception:
                 pass
         if actor is None or actor.state not in (AccountState.ACTIVE, AccountState.PENDING_APPROVAL):

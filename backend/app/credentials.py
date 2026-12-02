@@ -67,6 +67,20 @@ class PostgresCredentialStore:
                 cursor.execute('SELECT km_private.set_password_credential(%s,%s,TRUE)', (subject, encoded))
                 return bool(cursor.fetchone()[0])
 
+    def compare_and_update_password_credential(self, subject: UUID, expected_hash: str, new_password: str) -> bool:
+        """Atomically rotate the password hash only if it still matches expected_hash.
+
+        Returns False if the stored hash no longer matches (concurrent reset or
+        change), so rehash-on-login never overwrites another writer.
+        """
+        encoded = hash_password(new_password)
+        with self.identity._connect() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    'SELECT km_private.compare_and_update_password_credential(%s,%s,%s)',
+                    (subject, expected_hash, encoded))
+                return bool(cursor.fetchone()[0])
+
     def complete_reset(self, token_digest: str, password: str) -> bool:
         encoded = hash_password(password)
         with self.identity._connect() as connection:

@@ -143,11 +143,11 @@ def test_rehash_on_login_updates_outdated_hash():
     class RehashCredentials(Credentials):
         def __init__(self, identity):
             super().__init__(identity)
-            self.rehashed = False
+            self.cas_called = False
 
-        def replace_internal(self, subject, password):
-            self.rehashed = True
-            self.encoded = hash_password(password)
+        def compare_and_update_password_credential(self, subject, expected_hash, new_password):
+            self.cas_called = True
+            self.encoded = hash_password(new_password)
             return True
 
     identity = FakeIdentity(Actor(uuid4(), Role.FARMER, AccountState.ACTIVE))
@@ -160,15 +160,15 @@ def test_rehash_on_login_updates_outdated_hash():
     # Current hash — no rehash needed
     result = client.post('/api/v1/auth/password/login', json={'mobile_number': '+91'+MOBILE, 'password': PASSWORD})
     assert result.status_code == 200
-    assert creds.rehashed is False
+    assert creds.cas_called is False
 
-    # Old-format hash that still verifies — rehash should be triggered
+    # Old-format hash that still verifies — CAS rehash should be triggered
     salt = secrets.token_bytes(16)
     digest = hashlib.scrypt(PASSWORD.encode('utf-8'), salt=salt, n=2**13, r=8, p=1, dklen=32)
     creds.encoded = 'scrypt$8192$8$1$' + base64.b64encode(salt).decode('ascii') + '$' + base64.b64encode(digest).decode('ascii')
     result = client.post('/api/v1/auth/password/login', json={'mobile_number': '+91'+MOBILE, 'password': PASSWORD})
     assert result.status_code == 200
-    assert creds.rehashed is True
+    assert creds.cas_called is True
     assert not needs_rehash(creds.encoded)
 
 
@@ -221,20 +221,15 @@ def test_rehash_on_login_skips_when_hash_changed_concurrently():
     class ConcurrentCredentials(Credentials):
         def __init__(self, identity):
             super().__init__(identity)
-            self.rehashed = False
+            self.cas_called = False
+            self.cas_succeeded = False
 
-        def password_hash(self, subject):
-            # Simulate a concurrent password change: return a different hash on
-            # each call after the first.
-            if getattr(self, '_changed', False):
-                return 'scrypt$16384$8$1$' + base64.b64encode(secrets.token_bytes(16)).decode('ascii') + '$' + base64.b64encode(secrets.token_bytes(32)).decode('ascii')
-            self._changed = True
-            return self.encoded
-
-        def replace_internal(self, subject, password):
-            self.rehashed = True
-            self.encoded = hash_password(password)
-            return True
+        def compare_and_update_password_credential(self, subject, expected_hash, new_password):
+            self.cas_called = True
+            # Simulate a concurrent password change: the stored hash no longer
+            # matches expected_hash, so CAS must return False.
+            self.cas_succeeded = False
+            return False
 
     identity = FakeIdentity(Actor(uuid4(), Role.FARMER, AccountState.ACTIVE))
     creds = ConcurrentCredentials(identity)
@@ -249,5 +244,6 @@ def test_rehash_on_login_skips_when_hash_changed_concurrently():
     creds.encoded = 'scrypt$8192$8$1$' + base64.b64encode(salt).decode('ascii') + '$' + base64.b64encode(digest).decode('ascii')
     result = client.post('/api/v1/auth/password/login', json={'mobile_number': '+91'+MOBILE, 'password': PASSWORD})
     assert result.status_code == 200
-    # Hash changed between read and rehash attempt — rehash must be skipped.
-    assert creds.rehashed is False
+    # CAS was attempted but the hash changed concurrently — rehash skipped.
+    assert creds.cas_called is True
+    assert creds.cas_succeeded is False

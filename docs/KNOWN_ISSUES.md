@@ -353,20 +353,61 @@ Hardened password verification against DoS and downgrade attacks:
 
 2. **No hash downgrade**: `needs_rehash` returns `False` for stronger or equal hashes (higher/equal N,r,p). Stronger hashes are never downgraded to current parameters.
 
-3. **Concurrent rehash safety**: Rehash-on-login re-reads the stored hash before calling `replace_internal`. If the hash changed (concurrent password reset or change), rehash is skipped and retried on next login.
+3. **Concurrent rehash safety**: Rehash-on-login uses a single atomic
+   `compare_and_update_password_credential` SQL call. If the stored hash changed
+   between login and rehash (concurrent password reset or change), the CAS
+   returns FALSE and rehash is skipped, retried on next login. No read-compare-write
+   race window exists.
 
 4. **Benchmark results** (this system, Python 3.12, hashlib.scrypt via OpenSSL):
    - N=2^12 (r=8, p=1): ~15ms
    - N=2^13 (r=8, p=1): ~30ms
-   - N=2^14 (r=8, p=1, current): ~69ms
-   - N=2^15 (r=8, p=1): fails — `[digital envelope routines] memory limit exceeded` (OpenSSL maxmem constraint, not just RAM)
+   - N=2^14 (r=8, p=1, current): ~54ms
+   - N=2^15 (r=8, p=1): fails — `[digital envelope routines] memory limit exceeded`
+     (OpenSSL default maxmem constraint, approximately 32MB required vs ~16MB for N=2^14)
    - N=2^14 is the maximum practical parameter on this deployment environment.
 
-Files modified: `backend/app/passwords.py`, `backend/app/auth.py`, `backend/tests/test_password_login.py`.
-Git commit: d903c5e (local, not pushed).
+Files modified: `backend/app/passwords.py`, `backend/app/auth.py`, `backend/app/credentials.py`,
+`backend/migrations/0010_password_credential_cas.{up,down}.sql`,
+`backend/tests/test_password_login.py`.
+Git commits: d903c5e (D2-04), plus D2-05 changes below.
 Test results: 154 passed, 9 skipped, 0 failed.
 
-### 7.5 Issue Triaging Guidance (Updated)
+### 7.6 D2-05 Technical Gate Closure — Production Readiness (2026-12-02)
+
+**Remaining production requirements (not implemented — require owner decisions):**
+
+1. **Live OTP provider**: No SMS/OTP sender is configured. `UnavailableOtpProvider`
+   fails closed correctly, but OTP delivery cannot work in production until an
+   approved sender is injected via the `OtpSender` protocol interface
+   (`backend/app/postgres_auth.py:91-93`). Owner must select and approve a sender.
+   No paid SMS provider should be activated without owner approval.
+
+2. **Production RSA key rotation**: `TokenService.from_environment()` supports
+   `JWT_PRIVATE_KEY_PEM` and `JWT_PRIVATE_KEY_PATH` env vars with fail-closed
+   behavior for missing/unreadable keys. No private key is committed (correct).
+   Operational key provisioning, public-key distribution, rotation timing, and
+   revocation remain unverified (ISS-SEC-007). A rotation rehearsal is required
+   before deployment.
+
+3. **Approved consent wording**: Migration 0006 seeds no approved consent document.
+   Farmer onboarding completion fails closed until an operator installs an approved
+   consent document/version (DEC-CONSENT-001 pending owner decision).
+
+4. **Owner policy decisions**: DEC-001 to DEC-005 and DEC-CONSENT-001 remain pending.
+   No code changes should depend on these until approved.
+
+5. **Repository privacy and publication authorization**: Git writes and GitHub
+   connectivity are active. Three local commits (37dc08c, d903c5e, and D2-05
+   checkpoint) are not yet pushed. Push requires owner authorization and repository
+   privacy verification.
+
+**PostgreSQL verification plan** (ENV-DB-001 blocker — owner approval required):
+Fresh clusters on ports 55434 (Admin) and 55435 (Plot), SCRAM-SHA-256 auth, UTF8,
+localhost-only, log files outside data directories. See Task B commands below.
+Never port 5432. Preserve existing D:\Kisan-Mitra-PG-Test.
+
+### 7.7 Issue Triaging Guidance (Updated)
 
 - **P0 security issues** (ISS-SEC-001 to ISS-SEC-005): Must be resolved before any farmer-facing feature is enabled or any production deployment.
 - **Verification blockers** (ISS-VER-001 to ISS-VER-003): Must be resolved before Phase 1 gate closure.
@@ -374,3 +415,4 @@ Test results: 154 passed, 9 skipped, 0 failed.
 - **D2-02 audit findings**: All 12 findings validated. High-severity items are production configuration blockers (not vulnerabilities) requiring owner decisions, not code changes.
 - **D2-03 remediation**: Password rehash-on-login and file-based key loading implemented and tested.
 - **D2-04 remediation**: Password hash safety hardening implemented and tested (DoS prevention, no downgrade, concurrent safety).
+- **D2-05 remediation**: Atomic CAS rehash, concurrency test, PostgreSQL verification plan, frontend builds verified.

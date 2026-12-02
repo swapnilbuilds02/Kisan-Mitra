@@ -48,6 +48,14 @@
 - Git commit: d903c5e (local, not pushed)
 - Test results: 154 passed, 9 skipped, 0 failed
 
+**D2-05 — Phase 1 technical gate closure** (completed 2026-12-02):
+- **Task A — Atomic CAS rehash**: Replaced read-compare-write rehash with a single atomic `compare_and_update_password_credential` SQL call (migration 0010). Concurrent password reset/change cannot be overwritten by rehash-on-login. Added concurrency regression test. Verified stronger hashes are not downgraded. Benchmarked scrypt: N=2^14 ~54ms max practical (N=2^15 fails OpenSSL maxmem). Documented production password config.
+- **Task B — PostgreSQL verification plan**: Prepared fresh-cluster plan using ports 55434 (Admin) and 55435 (Plot), SCRAM-SHA-256 auth, UTF8, localhost-only, log files outside data dirs, disposable database marker required. Never port 5432. Preserve existing D:\Kisan-Mitra-PG-Test. Owner approval required to initialize clusters.
+- **Task C — Frontend verification**: Web TypeScript clean, Web Next.js build all 18 routes, Mobile TypeScript clean, Mobile expo config valid public config.
+- **Task D — Production readiness**: Documented live OTP provider, RSA key rotation, consent wording, owner decisions, repo privacy/push authorization.
+- Files modified: `backend/app/passwords.py`, `backend/app/auth.py`, `backend/app/credentials.py`, `backend/migrations/0010_password_credential_cas.{up,down}.sql`, `backend/tests/test_password_login.py`, docs/
+- Test results: 154 passed, 9 skipped, 0 failed
+
 **Previous: P2-PLOT-001 — Stage 2A Farmer plots and weather context** (source implemented 2026-11-27)
 
 - Authenticated create/list/detail/update/select/archive/weather routes for active Farmers
