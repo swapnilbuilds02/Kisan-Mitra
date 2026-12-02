@@ -4,14 +4,18 @@ from uuid import UUID
 
 from .identity import PostgresIdentityStore
 from .passwords import hash_password
+from .postgres_auth import _connect
 
 
 class PostgresPartnerStore:
-    def __init__(self, identity: PostgresIdentityStore) -> None:
+    def __init__(self, identity: PostgresIdentityStore, auth_database) -> None:
+        if auth_database is None:
+            raise ValueError('Authentication database connection is required')
         self.identity = identity
+        self.auth_database = auth_database
 
     def eligible(self, mobile: str) -> bool:
-        with self.identity._connect() as connection:
+        with _connect(self.auth_database) as connection:
             with connection.cursor() as cursor:
                 cursor.execute('SELECT km_private.partner_registration_eligible(%s)', (mobile,))
                 return bool(cursor.fetchone()[0])
@@ -23,7 +27,7 @@ class PostgresPartnerStore:
             profile['preferred_language'],profile['state'],profile['district'],profile['taluka'],
             profile['locality'],profile.get('address') or '',profile.get('pincode') or '',
             profile['consent_document_id'],profile['consent_version'])
-        with self.identity._connect() as connection:
+        with _connect(self.auth_database) as connection:
             with connection.cursor() as cursor:
                 cursor.execute('SELECT km_private.complete_partner_application('+','.join(['%s']*16)+')', values)
                 return cursor.fetchone()[0]

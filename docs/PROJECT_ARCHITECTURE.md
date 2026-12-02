@@ -153,3 +153,7 @@ Note: Document counts conflict (architecture §6 says 24 tables, final review sa
 - Admin reauthentication (5-min RS256 proof) for sensitive decisions — implemented at route level.
 
 **Known gap (Stage 2A):** Migration-owned functions take a Farmer subject argument; theft of the `km_api` database credential would bypass API ownership. Not end-to-end RLS isolation. See `docs/KNOWN_ISSUES.md`.
+
+## D3-02 authentication service boundary (source implemented, database unverified)
+
+Owner approved a dedicated `km_auth` role and separate server-only `AUTH_DATABASE_URL` connection on 2026-12-03. Forward migration `0011_auth_service_role` keeps SECURITY DEFINER functions owned by the migration owner, revokes credential/OTP/session and credential-enrollment EXECUTE from `km_api` and PUBLIC, grants them to `km_auth`, and grants no direct table privileges. `DATABASE_URL` remains a distinct `km_api` login for non-auth API work. Runtime connections check actual role memberships and reject a login that can assume both roles. See [D3-02 design and matrix](D3_02_CREDENTIAL_AUTHORIZATION.md). This narrows compromise of the general API credential; it does not defend against compromise of the full backend or `km_auth`. Live migration and role tests have not run. Existing Farmer/Shop/Consultant/Admin auth policies and the separate Phase 5 RAG plan are unchanged.

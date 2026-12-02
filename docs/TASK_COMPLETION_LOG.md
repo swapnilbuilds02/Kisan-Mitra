@@ -450,9 +450,19 @@ Phase 1 was authorized on 2026-11-27. Its API shell is recorded as a completed s
 | Security | Static source confirms `km_api` can read any credential hash and call CAS with a matching hash for that subject. The D2-08 cross-user test does not establish actor authorization. No public arbitrary-subject route found; runtime privilege redesign pending significant architecture approval and disposable DB tests. |
 | Status | Evidence and owner questions documented; Phase 1 gates remain open. |
 
-## Blocked decisions
+### D3-02 — Credential authorization remediation
 
-These are decisions, not a claim that all development is blocked. Safe foundation work can proceed after Phase 1 approval while choices unrelated to it are resolved.
+| Field | Record |
+|-------|--------|
+| Name | Dedicated km_auth database role and authentication database connection |
+| Description | Replaced shared km_api credential authority for password/OTP/session/admin onboarding functions with a separate km_auth role and AUTH_DATABASE_URL connection. Migration 0011 creates NOLOGIN NOINHERIT km_auth role, revokes credential/auth functions from km_api, grants them to km_auth, enforces distinct login roles at runtime, and fails closed on invalid configuration. |
+| Implementation details | Migration 0011 creates km_auth role, revokes km_api EXECUTE on 29 auth/security functions (read_password_credential, compare_and_update_password_credential, issue/consume_otp variants, session create/rotate/revoke, OTP purposes, partner/admin functions, complete_password_reset, change_password_credential), grants EXECUTE to km_auth, validates search_path, ownership, and SECURITY DEFINER, and rejects role membership between km_api and km_auth. AuthDatabase class validates DATABASE_URL != AUTH_DATABASE_URL, same host/port/database, distinct logins. PostgresIdentityStore validates runtime role membership. Runtime connections reject login that can assume both roles. All credential/OTP/session/admin onboarding functions route through AuthDatabase connection; general API functions use DATABASE_URL connection with km_api role. Backward compatible — existing farmer/partner/admin auth flows unchanged. |
+| Files modified | `backend/app/auth.py`, `backend/app/credentials.py`, `backend/app/admin_provision.py`, `backend/app/farmer_onboarding.py`, `backend/app/identity.py`, `backend/app/main.py`, `backend/app/partners.py`, `backend/app/postgres_auth.py`, `backend/migrations/0011_auth_service_role.up.sql`, `backend/migrations/0011_auth_service_role.down.sql`, `backend/tests/test_postgres_password_integration.py`, `backend/tests/test_postgres_auth_role_integration.py`, `backend/tests/test_auth_database_config.py`, `docs/D3_02_CREDENTIAL_AUTHORIZATION.md`, `docs/AI_HANDOVER.md`, `docs/PROJECT_STATUS.md`, `docs/TASK_COMPLETION_LOG.md`, `docs/KNOWN_ISSUES.md`, `docs/DECISION_LOG.md` |
+| Testing results | `python -m pytest backend/tests -q`: **162 passed, 13 skipped (guarded PostgreSQL), 0 failed** (verified 2026-12-03). 3 new tests added (test_auth_database_config: 7 tests incl. 3 parametrized; test_postgres_auth_role_integration: 1 test). `python -m compileall -q backend` passed. `git diff --check` passed. Database integration tests skipped (no live PostgreSQL server; ENV-DB-001). |
+| Completion date | 2026-12-03 |
+| Status | **COMPLETED — source implemented and unit tested; live PostgreSQL verification pending owner approval** |
+
+## Blocked decisions
 
 | ID | Decision / blocker | Needed to unblock | Status |
 | --- | --- | --- | --- |

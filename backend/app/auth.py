@@ -242,14 +242,6 @@ class AuthWorkflow:
         # Compute a real scrypt digest even for unknown accounts to narrow timing differences.
         if not verify_password(password, encoded):
             raise AuthenticationError('INVALID_CREDENTIALS')
-        # Rehash with current parameters if the stored hash uses weaker parameters.
-        # Uses a single atomic compare-and-update so a concurrent password reset
-        # or change is never silently overwritten by rehash-on-login.
-        if needs_rehash(encoded) and hasattr(credentials, 'compare_and_update_password_credential'):
-            try:
-                credentials.compare_and_update_password_credential(actor.id, encoded, password)
-            except Exception:
-                pass
         if actor is None or actor.state not in (AccountState.ACTIVE, AccountState.PENDING_APPROVAL):
             raise AuthenticationError('INVALID_CREDENTIALS')
         # Database session creation repeats these checks under an identity row lock.
@@ -273,6 +265,14 @@ class AuthWorkflow:
         session_id = self.sessions.create_password(actor.id, _digest(initial_secret), REFRESH_TTL_SECONDS, encoded)
         if session_id is None:
             raise AuthenticationError('INVALID_CREDENTIALS')
+        # The SQL session creation must compare the verified original hash first.
+        # A successful rehash before this point would invalidate that comparison.
+        # CAS remains atomic against a concurrent password reset or change.
+        if needs_rehash(encoded) and hasattr(credentials, 'compare_and_update_password_credential'):
+            try:
+                credentials.compare_and_update_password_credential(actor.id, encoded, password)
+            except Exception:
+                pass
         return self._pair(actor, session_id, f'{session_id}.{initial_secret}')
 
     def refresh(self, refresh_token: str) -> dict[str, str | int]:

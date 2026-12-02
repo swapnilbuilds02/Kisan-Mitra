@@ -79,17 +79,27 @@ class PostgresIdentityStore:
     are separate Phase 1/2 workflows; no development users are seeded here.
     """
 
-    def __init__(self, database_url: str) -> None:
+    def __init__(self, database_url: str, *, runtime_role: str | None = None, auth_database=None) -> None:
         if not database_url.startswith(("postgresql://", "postgres://")):
             raise ValueError("A PostgreSQL DATABASE_URL is required")
         self._database_url = database_url
+        self._runtime_role = runtime_role
+        self._auth_database = auth_database
 
     def _connect(self):
         try:
             import psycopg
         except ImportError as exc:
             raise RuntimeError("Install backend/requirements.txt for PostgreSQL access") from exc
-        return psycopg.connect(self._database_url, connect_timeout=3)
+        connection = psycopg.connect(self._database_url, connect_timeout=3)
+        if self._runtime_role:
+            from .postgres_auth import verify_database_role
+            try:
+                verify_database_role(connection, self._runtime_role, 'km_auth')
+            except Exception:
+                connection.close()
+                raise
+        return connection
 
     def get_actor(self, user_id: UUID) -> Actor | None:
         with self._connect() as connection:
@@ -115,7 +125,10 @@ class PostgresIdentityStore:
         return self._actor_from_row(row)
 
     def claim_farmer(self, mobile: str) -> Actor | None:
-        with self._connect() as connection:
+        if self._runtime_role and self._auth_database is None:
+            raise RuntimeError('Authentication database connection is required')
+        from .postgres_auth import _connect
+        with (_connect(self._auth_database) if self._auth_database else self._connect()) as connection:
             with connection.cursor() as cursor:
                 cursor.execute("SELECT id, role, account_state, account_tier FROM km_private.claim_farmer(%s)", (mobile,))
                 row = cursor.fetchone()

@@ -138,3 +138,7 @@ The following are recorded so no future model assumes approval:
 ## 7. D3-01 owner question set (2026-12-03)
 
 The six individual questions, existing policies, options, recommendations and implementation impacts are in [D3-01 evidence](D3_01_FOUNDATION_EVIDENCE.md#individual-owner-decision-questions-no-approvals-inferred). None has been approved by this checkpoint. A separate significant security architecture choice is required to narrow the trusted `km_api` credential boundary without breaking login, reset, change, session creation or rehash. The owner has authorized investigation and correction of confirmed flaws, but no particular credential architecture or migration is approved here.
+
+## 8. Approved D3-02 security architecture decision (2026-12-03)
+
+The Owner explicitly approved a separate server-only `km_auth` PostgreSQL role and dedicated authentication connection for credential authorization remediation only. Keep one PostgreSQL database and a separate `km_api` login; no new database, paid service, Phase 2 or RAG implementation is authorized by this decision. Source implementation is in migration 0011 and backend auth adapters. This approval supersedes the final sentence of Section 7 regarding the credential architecture, but does **not** resolve DEC-002/003/004/005, DEC-CONSENT-001 or DEC-SCHEMA-001. Live PostgreSQL verification remains pending. [D3-02 design](D3_02_CREDENTIAL_AUTHORIZATION.md).

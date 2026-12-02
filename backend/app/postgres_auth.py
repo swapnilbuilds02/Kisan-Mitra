@@ -10,15 +10,67 @@ import hashlib
 import hmac
 import secrets
 from typing import Protocol
+from urllib.parse import urlsplit
 from uuid import UUID
 
 
-def _connect(database_url: str):
+def _connect(database_url):
+    if isinstance(database_url, AuthDatabase):
+        return database_url.connect()
     try:
         import psycopg
     except ImportError as exc:
         raise RuntimeError("psycopg is required for PostgreSQL auth state") from exc
     return psycopg.connect(database_url, connect_timeout=3)
+
+
+def _parts(database_url: str) -> tuple[str, int, str, str]:
+    """Validate explicit runtime credentials without logging the connection string."""
+    try:
+        parsed = urlsplit(database_url)
+        if (parsed.scheme not in ('postgresql', 'postgres') or not parsed.hostname
+                or not parsed.username or not parsed.password or not parsed.path.strip('/')
+                or parsed.fragment):
+            raise ValueError
+        return parsed.hostname, parsed.port or 5432, parsed.path, parsed.username
+    except (TypeError, ValueError) as exc:
+        raise ValueError('Invalid PostgreSQL runtime connection configuration') from exc
+
+
+def verify_database_role(connection, required: str, forbidden: str) -> None:
+    """A runtime login may inherit only its assigned service role."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            'SELECT session_user = current_user, '
+            'pg_has_role(session_user, %s, %s), pg_has_role(session_user, %s, %s)',
+            (required, 'MEMBER', forbidden, 'MEMBER'))
+        same_role, has_required, has_forbidden = cursor.fetchone()
+    if not same_role or not has_required or has_forbidden:
+        raise RuntimeError('Invalid PostgreSQL runtime role configuration')
+
+
+class AuthDatabase:
+    """Server-only connection to the same database using a distinct auth login."""
+
+    def __init__(self, auth_url: str, api_url: str) -> None:
+        auth_host, auth_port, auth_db, auth_user = _parts(auth_url)
+        api_host, api_port, api_db, api_user = _parts(api_url)
+        if (auth_host, auth_port, auth_db) != (api_host, api_port, api_db) or auth_user == api_user:
+            raise ValueError('Authentication and API connections require one database and distinct logins')
+        self._url = auth_url
+
+    def connect(self):
+        try:
+            import psycopg
+        except ImportError as exc:
+            raise RuntimeError('psycopg is required for PostgreSQL authentication') from exc
+        connection = psycopg.connect(self._url, connect_timeout=3)
+        try:
+            verify_database_role(connection, 'km_auth', 'km_api')
+            return connection
+        except Exception:
+            connection.close()
+            raise
 
 
 def _ready(database_url: str) -> bool:
@@ -32,9 +84,9 @@ def _ready(database_url: str) -> bool:
 
 
 class PostgresSessionStore:
-    def __init__(self, database_url: str) -> None:
-        if not database_url.startswith(("postgresql://", "postgres://")):
-            raise ValueError("A PostgreSQL DATABASE_URL is required")
+    def __init__(self, database_url: str | AuthDatabase) -> None:
+        if not isinstance(database_url, AuthDatabase) and not database_url.startswith(("postgresql://", "postgres://")):
+            raise ValueError("A PostgreSQL authentication connection is required")
         self.database_url = database_url
 
     def create(self, user_id: UUID, refresh_hash: str, ttl_seconds: int) -> UUID:
@@ -94,9 +146,9 @@ class OtpSender(Protocol):
 
 
 class PostgresOtpProvider:
-    def __init__(self, database_url: str, pepper: str, sender: OtpSender) -> None:
-        if not database_url.startswith(("postgresql://", "postgres://")):
-            raise ValueError("A PostgreSQL DATABASE_URL is required")
+    def __init__(self, database_url: str | AuthDatabase, pepper: str, sender: OtpSender) -> None:
+        if not isinstance(database_url, AuthDatabase) and not database_url.startswith(("postgresql://", "postgres://")):
+            raise ValueError("A PostgreSQL authentication connection is required")
         if len(pepper.encode("utf-8")) < 32:
             raise ValueError("OTP_PEPPER must be at least 32 bytes")
         self.database_url = database_url

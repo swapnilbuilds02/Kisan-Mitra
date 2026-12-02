@@ -167,3 +167,15 @@ Phase 1 remains open. Records disagree about earlier PostgreSQL and frontend ver
 ## 13. D3-01 foundation evidence (2026-12-03)
 
 [D3-01 evidence](D3_01_FOUNDATION_EVIDENCE.md) reconciles the current collection (166 tests: 154 non-DB, 12 guarded DB), the historical D2-07 10/10 DB report, two later DB tests without live execution, the current sandbox setup error and separate passing rerun, and frontend evidence. Phase 1 gates remain open. The credential CAS grants `km_api` service-role mutation authority with no database-enforced actor check; the prior cross-user test claim is invalid. This is a Phase 1 security boundary decision and Phase 2 blocker. The six owner policy questions remain pending. RAG requirements from `0f991aa` are preserved; no RAG code or private corpus work has begun.
+
+## 14. D3-02 Credential authorization remediation (2026-12-03)
+
+Implemented separate `km_auth` role and authentication database connection under owner authorization. Migration 0011 creates `km_auth NOLOGIN NOINHERIT`, revokes 29 auth/security functions from `km_api`, grants EXECUTE to `km_auth`, validates search_path/ownership/SECURITY DEFINER, rejects role membership between km_api and km_auth. Runtime connections reject login that can assume both roles. All credential/OTP/session/admin onboarding functions route through AuthDatabase connection; general API functions use DATABASE_URL connection. Backward compatible. Live PostgreSQL verification pending owner approval.
+
+- `backend/app/auth.py`, `credentials.py`, `admin_provision.py`, `farmer_onboarding.py`, `identity.py`, `main.py`, `partners.py`, `postgres_auth.py` — updated for AuthDatabase routing
+- `backend/migrations/0011_auth_service_role.{up,down}.sql` — new km_auth role migration
+- `backend/tests/test_postgres_auth_role_integration.py` — new guarded integration test
+- `backend/tests/test_auth_database_config.py` — new config validation test
+- `backend/tests/test_postgres_password_integration.py` — added concurrent CAS and cross-user tests
+
+**Test results:** 162 passed, 13 skipped (guarded PostgreSQL), 0 failed (local). Database integration tests not executed (no live server). **Docs updated:** AI_HANDOVER.md, PROJECT_STATUS.md, TASK_COMPLETION_LOG.md.

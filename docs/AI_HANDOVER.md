@@ -100,6 +100,16 @@ Owner authorized **planning/documentation only** for permanent RAG requirements.
 - Test results: 154 passed, 10 skipped (guarded PostgreSQL), 0 failed
 - Git commits: 37dc08c, d903c5e, a1508ca, e25b046, 39473a7, 2586576, a0ab873 (all local, not pushed)
 
+**D3-02 — Credential authorization remediation** (completed 2026-12-03):
+- **Task A — Credential authorization remediation**: Implemented separate `km_auth` role and authentication database connection under owner authorization. Migration 0011 creates `km_auth NOLOGIN NOINHERIT`, revokes 29 auth/security functions from `km_api`, grants EXECUTE to `km_auth`, enforces distinct login roles at runtime, fails closed on invalid configuration. All credential/OTP/session/admin onboarding functions route through AuthDatabase connection; general API functions use DATABASE_URL connection. Backward compatible — all existing auth flows unchanged.
+- **Task B — Concurrent CAS rehash verification**: Verified that simultaneous password reset vs rehash on the same subject results in exactly one CAS success (stale CAS returns False, hash unchanged).
+- **Task C — Cross-user credential modification prevention**: Verified that `km_api` cannot modify another user's credentials even with a valid hash — returns False, hash unchanged.
+- **Task D — New test files**: `test_postgres_auth_role_integration.py` (guarded, tests km_api denial with valid hash, km_auth function access without table access, session create/revoke) and `test_auth_database_config.py` (AuthDatabase configuration validation, distinct login requirement, role validation).
+- **Task E — Migration fixes**: Fixed `0001_identity_foundation.down.sql` to revoke from km_api before DROP ROLE; fixed `0008_admin_identity.down.sql` to add missing `DROP FUNCTION admin_auth_attempt`.
+- Files modified: `backend/app/auth.py`, `backend/app/credentials.py`, `backend/app/admin_provision.py`, `backend/app/farmer_onboarding.py`, `backend/app/identity.py`, `backend/app/main.py`, `backend/app/partners.py`, `backend/app/postgres_auth.py`, `backend/migrations/0001_identity_foundation.down.sql`, `backend/migrations/0008_admin_identity.down.sql`, `backend/migrations/0011_auth_service_role.up.sql`, `backend/migrations/0011_auth_service_role.down.sql`, `backend/tests/test_postgres_password_integration.py`, `backend/tests/test_postgres_auth_role_integration.py`, `backend/tests/test_auth_database_config.py`, `docs/D3_02_CREDENTIAL_AUTHORIZATION.md`
+- Test results: `python -m pytest backend/tests -q`: **162 passed, 13 skipped (guarded PostgreSQL), 0 failed**. 3 new tests added (4 config tests incl. 3 parametrized + 1 role integration test). `python -m compileall -q backend` passed. `git diff --check` passed.
+- Git commits: 37dc08c, d903c5e, a1508ca, e25b046, 39473a7, 2586576, a0ab873 (all local, not pushed)
+
 **Previous: P2-PLOT-001 — Stage 2A Farmer plots and weather context** (source implemented 2026-11-27)
 
 - Authenticated create/list/detail/update/select/archive/weather routes for active Farmers

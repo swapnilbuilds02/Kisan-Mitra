@@ -8,14 +8,18 @@ from uuid import UUID
 
 from .identity import PostgresIdentityStore, normalize_mobile
 from .passwords import hash_password
+from .postgres_auth import _connect
 
 
 class PostgresAdminProvisioning:
-    def __init__(self, identity: PostgresIdentityStore) -> None:
+    def __init__(self, identity: PostgresIdentityStore, auth_database) -> None:
+        if auth_database is None:
+            raise ValueError('Authentication database connection is required')
         self.identity = identity
+        self.auth_database = auth_database
 
     def candidate(self, mobile: str) -> UUID | None:
-        with self.identity._connect() as connection:
+        with _connect(self.auth_database) as connection:
             with connection.cursor() as cursor:
                 cursor.execute('SELECT km_private.admin_provisioning_candidate(%s)', (normalize_mobile(mobile),))
                 return cursor.fetchone()[0]
@@ -28,7 +32,7 @@ class PostgresAdminProvisioning:
 
     def activate(self, authorization_digest: str, password: str) -> bool:
         encoded = hash_password(password)
-        with self.identity._connect() as connection:
+        with _connect(self.auth_database) as connection:
             with connection.cursor() as cursor:
                 cursor.execute('SELECT km_private.activate_admin(%s,%s)', (authorization_digest, encoded))
                 return bool(cursor.fetchone()[0])

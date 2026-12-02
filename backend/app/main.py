@@ -30,7 +30,7 @@ from .identity import (
     UnavailableIdentityStore,
     normalize_mobile,
 )
-from .postgres_auth import PostgresSessionStore
+from .postgres_auth import AuthDatabase, PostgresOtpProvider, PostgresSessionStore
 from .credentials import PostgresCredentialStore
 from .farmer_onboarding import PostgresFarmerOnboarding
 from .partners import PostgresPartnerStore
@@ -251,21 +251,35 @@ def create_app(
 
     tokens = token_service or TokenService.from_environment()
     database_url = os.getenv("DATABASE_URL", "")
+    auth_database_url = os.getenv("AUTH_DATABASE_URL", "")
+    if auth_database_url and not database_url:
+        raise ValueError('AUTH_DATABASE_URL requires DATABASE_URL')
+    auth_database = AuthDatabase(auth_database_url, database_url) if auth_database_url else None
     if identity_store is None:
         identity_store = (
-            PostgresIdentityStore(database_url)
-            if database_url
+            PostgresIdentityStore(database_url, runtime_role='km_api', auth_database=auth_database)
+            if database_url and auth_database
             else UnavailableIdentityStore()
         )
     store = identity_store
+    if isinstance(store, PostgresIdentityStore) and auth_database is None:
+        raise ValueError('PostgreSQL identity requires a dedicated authentication connection')
     otp = otp_provider or UnavailableOtpProvider()
-    sessions = session_store or (PostgresSessionStore(database_url) if database_url else UnavailableSessionStore())
+    if isinstance(otp, PostgresOtpProvider) and not isinstance(otp.database_url, AuthDatabase):
+        raise ValueError('PostgreSQL OTP requires a dedicated authentication connection')
+    sessions = session_store or (PostgresSessionStore(auth_database) if auth_database else UnavailableSessionStore())
+    if isinstance(sessions, PostgresSessionStore) and not isinstance(sessions.database_url, AuthDatabase):
+        raise ValueError('PostgreSQL sessions require a dedicated authentication connection')
     workflow = AuthWorkflow(store, otp, sessions, tokens) if tokens else None
-    credentials = credential_store or (PostgresCredentialStore(store, os.getenv('PASSWORD_RATE_PEPPER', ''))
-        if isinstance(store, PostgresIdentityStore) and os.getenv('PASSWORD_RATE_PEPPER') else None)
-    onboarding = farmer_onboarding or (PostgresFarmerOnboarding(store) if isinstance(store, PostgresIdentityStore) else None)
-    partners = partner_store or (PostgresPartnerStore(store) if isinstance(store, PostgresIdentityStore) else None)
-    admins = admin_provisioning or (PostgresAdminProvisioning(store) if isinstance(store, PostgresIdentityStore) else None)
+    credentials = credential_store or (PostgresCredentialStore(store, os.getenv('PASSWORD_RATE_PEPPER', ''), auth_database)
+        if isinstance(store, PostgresIdentityStore) and auth_database and os.getenv('PASSWORD_RATE_PEPPER') else None)
+    onboarding = farmer_onboarding or (PostgresFarmerOnboarding(store, auth_database) if isinstance(store, PostgresIdentityStore) and auth_database else None)
+    partners = partner_store or (PostgresPartnerStore(store, auth_database) if isinstance(store, PostgresIdentityStore) and auth_database else None)
+    admins = admin_provisioning or (PostgresAdminProvisioning(store, auth_database) if isinstance(store, PostgresIdentityStore) and auth_database else None)
+    for adapter in (credentials, onboarding, partners, admins):
+        if isinstance(adapter, (PostgresCredentialStore, PostgresFarmerOnboarding,
+                                PostgresPartnerStore, PostgresAdminProvisioning)) and not isinstance(adapter.auth_database, AuthDatabase):
+            raise ValueError('PostgreSQL authentication adapters require a dedicated authentication connection')
     plots = plot_store or (PostgresPlotStore(store) if isinstance(store, PostgresIdentityStore) else None)
     weather = weather_service or WeatherContextService()
     app = FastAPI(title="Kisan Mitra API", version="0.1.0")

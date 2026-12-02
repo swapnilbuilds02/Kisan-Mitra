@@ -4,21 +4,25 @@ from uuid import UUID
 
 from .identity import PostgresIdentityStore
 from .passwords import hash_password
+from .postgres_auth import _connect
 
 
 class PostgresFarmerOnboarding:
-    def __init__(self, identity: PostgresIdentityStore) -> None:
+    def __init__(self, identity: PostgresIdentityStore, auth_database) -> None:
+        if auth_database is None:
+            raise ValueError('Authentication database connection is required')
         self.identity = identity
+        self.auth_database = auth_database
 
     def target(self, mobile: str) -> tuple[UUID | None, str] | None:
-        with self.identity._connect() as connection:
+        with _connect(self.auth_database) as connection:
             with connection.cursor() as cursor:
                 cursor.execute('SELECT subject,otp_purpose FROM km_private.farmer_onboarding_target(%s)', (mobile,))
                 return cursor.fetchone()
 
     def complete(self, token_digest: str, password: str, profile: dict) -> UUID | None:
         encoded = hash_password(password)
-        with self.identity._connect() as connection:
+        with _connect(self.auth_database) as connection:
             with connection.cursor() as cursor:
                 cursor.execute('SELECT km_private.complete_farmer_onboarding(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
                     (token_digest, encoded, profile['full_name'], profile['preferred_language'],

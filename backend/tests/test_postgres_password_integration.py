@@ -24,7 +24,7 @@ def test_password_migration_and_private_credentials():
                 cursor.execute((migrations / f'{number}.up.sql').read_text(encoding='utf-8'))
             try:
                 cursor.execute("INSERT INTO users(id,mobile_number,role,account_state,is_verified) VALUES (%s,'9876543210','farmer','active',TRUE)", (subject,))
-                store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes')
+                store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes', dsn)
                 assert store.create_internal(subject, 'CorrectHorse1234')
                 assert verify_password('CorrectHorse1234', store.password_hash(subject))
                 with pytest.raises(psycopg.errors.UniqueViolation):
@@ -61,7 +61,7 @@ def test_password_credential_cas_migration():
                 cursor.execute((migrations / f'{number}.up.sql').read_text(encoding='utf-8'))
             try:
                 cursor.execute("INSERT INTO users(id,mobile_number,role,account_state,is_verified) VALUES (%s,'9876543210','farmer','active',TRUE)", (subject,))
-                store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes')
+                store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes', dsn)
                 assert store.create_internal(subject, 'CorrectHorse1234')
                 assert verify_password('CorrectHorse1234', store.password_hash(subject))
                 assert not verify_password('WrongPassword1234', store.password_hash(subject))
@@ -138,13 +138,13 @@ def test_concurrent_password_reset_vs_rehash():
                            '0004_password_credentials', '0010_password_credential_cas'):
                 cursor.execute((migrations / f'{number}.up.sql').read_text(encoding='utf-8'))
             cursor.execute("INSERT INTO users(id,mobile_number,role,account_state,is_verified) VALUES (%s,'9876543210','farmer','active',TRUE)", (subject,))
-            store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes')
+            store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes', dsn)
             store.create_internal(subject, 'ResetPassword123')
 
     def conn_a():
         with psycopg.connect(dsn, autocommit=True) as connection:
             with connection.cursor() as cursor:
-                store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes')
+                store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes', dsn)
                 current = store.password_hash(subject)
                 results['a'] = store.compare_and_update_password_credential(subject, current, 'ResetPasswordNew123')
                 results['a_final'] = store.password_hash(subject)
@@ -152,7 +152,7 @@ def test_concurrent_password_reset_vs_rehash():
     def conn_b():
         with psycopg.connect(dsn, autocommit=True) as connection:
             with connection.cursor() as cursor:
-                store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes')
+                store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes', dsn)
                 current = store.password_hash(subject)
                 results['b'] = store.compare_and_update_password_credential(subject, current, 'ResetPasswordNew123')
                 results['b_final'] = store.password_hash(subject)
@@ -175,13 +175,8 @@ def test_concurrent_password_reset_vs_rehash():
                 cursor.execute((migrations / f'{number}.down.sql').read_text(encoding='utf-8'))
 
 
-def test_cross_user_credential_modification_prevention():
-    """Verify User A (km_api) cannot modify User B's credentials without knowing User B's hash.
-
-    km_api cannot SELECT from km_private.password_credentials (tested elsewhere),
-    so it cannot construct a valid expected_hash for another user. Calling CAS
-    with a guessed/incorrect hash must return False.
-    """
+def test_cas_rejects_incorrect_expected_hash():
+    """CAS rejects a wrong hash; this does not establish caller authorization."""
     dsn = require_disposable_database(psycopg)
     migrations = Path(__file__).resolve().parents[1] / 'migrations'
     subject_b = uuid4()
@@ -191,10 +186,10 @@ def test_cross_user_credential_modification_prevention():
                            '0004_password_credentials', '0010_password_credential_cas'):
                 cursor.execute((migrations / f'{number}.up.sql').read_text(encoding='utf-8'))
             cursor.execute("INSERT INTO users(id,mobile_number,role,account_state,is_verified) VALUES (%s,'9876543211','farmer','active',TRUE)", (subject_b,))
-            store_b = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes')
+            store_b = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes', dsn)
             store_b.create_internal(subject_b, 'PasswordB123')
-            # km_api does NOT know User B's hash (cannot SELECT from km_private.password_credentials)
-            # Attempt CAS with a guessed hash - must fail
+            # A guessed hash fails concurrency matching. Role isolation is
+            # verified separately after migration 0011.
             result = store_b.compare_and_update_password_credential(subject_b, 'wrong_hash_format', 'TamperedPassword123')
             assert result == False, 'CAS with wrong hash must be denied'
             assert store_b.password_hash(subject_b) != 'wrong_hash_format', "User B's hash must remain unchanged"
