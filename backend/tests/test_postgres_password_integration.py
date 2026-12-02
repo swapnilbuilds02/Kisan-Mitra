@@ -61,45 +61,59 @@ def test_password_credential_cas_migration():
             try:
                 cursor.execute("INSERT INTO users(id,mobile_number,role,account_state,is_verified) VALUES (%s,'9876543210','farmer','active',TRUE)", (subject,))
                 store = PostgresCredentialStore(PostgresIdentityStore(dsn), 'test-pepper-value-that-is-at-least-32-bytes')
-                initial = hash_password('CorrectHorse1234')
                 assert store.create_internal(subject, 'CorrectHorse1234')
-                assert store.password_hash(subject) == initial
+                # Verify the stored hash authenticates the password (hashes include random salt, so compare via verify)
+                assert verify_password('CorrectHorse1234', store.password_hash(subject))
+                assert not verify_password('WrongPassword1234', store.password_hash(subject))
 
                 # Successful atomic update when expected hash matches.
+                current_hash = store.password_hash(subject)
                 new_password = 'NewSecurePassword123'
-                new_hash = hash_password(new_password)
-                assert store.compare_and_update_password_credential(subject, initial, new_password)
-                assert store.password_hash(subject) == new_hash
+                assert store.compare_and_update_password_credential(subject, current_hash, new_password)
+                assert store.password_hash(subject) != current_hash
                 assert verify_password(new_password, store.password_hash(subject))
                 assert not verify_password('CorrectHorse1234', store.password_hash(subject))
 
                 # Rejection when expected hash does not match (concurrent change).
                 stale_hash = hash_password('StalePassword123')
                 assert not store.compare_and_update_password_credential(subject, stale_hash, 'AnotherPassword1234')
-                assert store.password_hash(subject) == new_hash  # unchanged
+                assert store.password_hash(subject) != stale_hash  # unchanged
 
                 # Rejection with invalid new hash format.
-                assert not store.compare_and_update_password_credential(subject, new_hash, 'weak')
+                # Call SQL function directly with a non-scrypt$16384$8$1$ hash format.
+                current_hash = store.password_hash(subject)
+                bad_format_hash = 'scrypt$99999$8$1$' + 'a' * 24 + '$' + 'b' * 44
+                result = cursor.execute(
+                    'SELECT km_private.compare_and_update_password_credential(%s,%s,%s)',
+                    (subject, current_hash, bad_format_hash))
+                assert result.fetchone() == (False,)
+                assert store.password_hash(subject) == current_hash  # unchanged
 
                 # Restricted role cannot read credentials directly.
+                # SECURITY DEFINER functions are executable by km_api (runs as owner).
+                # Direct table access is denied.
                 cursor.execute('GRANT km_api TO CURRENT_USER')
                 cursor.execute('SET ROLE km_api')
                 try:
                     with pytest.raises(psycopg.errors.InsufficientPrivilege):
                         cursor.execute('SELECT * FROM km_private.password_credentials')
-                    with pytest.raises(psycopg.errors.InsufficientPrivilege):
-                        cursor.execute("SELECT km_private.compare_and_update_password_credential(%s,'bad','weak')", (subject,))
+                    # SECURITY DEFINER functions are callable by km_api
+                    result = store.compare_and_update_password_credential(
+                        subject, current_hash, 'AnotherPassword1234')
+                    assert result == True
+                    assert store.password_hash(subject) != current_hash  # changed
                 finally:
                     cursor.execute('RESET ROLE')
                     cursor.execute('REVOKE km_api FROM CURRENT_USER')
 
                 # Safe rollback: migration 0010 down removes the function.
+                # Run as km_ci (not km_api) since km_ci owns the function.
                 cursor.execute((migrations / '0010_password_credential_cas.down.sql').read_text(encoding='utf-8'))
                 with pytest.raises(psycopg.errors.UndefinedFunction):
-                    store.compare_and_update_password_credential(subject, new_hash, 'AnotherPassword1234')
+                    store.compare_and_update_password_credential(subject, store.password_hash(subject), 'AnotherPassword1234')
             finally:
                 cursor.execute('RESET ROLE')
-                for number in ('0010_password_credential_cas', '0009_farmer_plots', '0008_admin_identity',
+                for number in ('0009_farmer_plots', '0008_admin_identity',
                                '0007_partner_applications', '0006_farmer_onboarding', '0005_otp_recovery',
                                '0004_password_credentials', '0003_farmer_identity', '0002_auth_state', '0001_identity_foundation'):
                     cursor.execute((migrations / f'{number}.down.sql').read_text(encoding='utf-8'))

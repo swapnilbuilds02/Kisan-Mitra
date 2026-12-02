@@ -1,15 +1,25 @@
 -- Disposable test rollback only. Revoke role membership before dropping 0001.
 BEGIN;
-DROP FUNCTION km_private.consume_otp(TEXT, TEXT, TEXT);
-DROP FUNCTION km_private.issue_otp(TEXT, TEXT, TEXT, TEXT);
-DROP FUNCTION km_private.revoke_user_sessions(UUID);
-DROP FUNCTION km_private.revoke_session(UUID);
-DROP FUNCTION km_private.rotate_session(UUID, TEXT, TEXT, INTEGER);
-DROP FUNCTION km_private.session_active(UUID, UUID);
-DROP FUNCTION km_private.create_session(UUID, TEXT, INTEGER);
-DROP TABLE auth_security_events;
-DROP TABLE auth_otp_requests;
-DROP TABLE auth_otp_challenges;
-DROP TABLE auth_refresh_history;
-DROP TABLE auth_sessions;
+-- Functions created by 0001
+REVOKE ALL ON FUNCTION km_private.lookup_actor(UUID) FROM PUBLIC;
+REVOKE ALL ON FUNCTION km_private.lookup_actor_by_mobile(TEXT) FROM PUBLIC;
+DROP FUNCTION km_private.lookup_actor(UUID);
+DROP FUNCTION km_private.lookup_actor_by_mobile(TEXT);
+
+-- Tables created by 0001
+DROP TABLE audit_logs;
+DROP TABLE partner_profiles;
+DROP TABLE farmer_profiles;
+DROP TABLE users;
+
+-- Role and schema created by 0001
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA km_private FROM km_api;
+REVOKE USAGE ON SCHEMA km_private FROM km_api;
+DROP ROLE IF EXISTS km_api;
+DROP SCHEMA km_private;
+
+-- Enum types created by 0001
+DROP TYPE account_state_enum;
+DROP TYPE account_tier_enum;
+DROP TYPE user_role_enum;
 COMMIT;

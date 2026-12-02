@@ -409,6 +409,21 @@ localhost-only, log files outside data directories. Never port 5432. Preserve
 existing D:\Kisan-Mitra-PG-Test (port 55432). Never delete existing databases,
 roles, or directories.
 
+**Test count: 10 test functions, not 9.**
+
+Admin cluster (port 55434) — 9 test functions across 8 test files:
+- test_postgres_identity_integration.py: migrations 0001 (identity, RLS, restricted role)
+- test_postgres_auth_integration.py: migrations 0001-0002 (sessions, OTP, refresh rotation)
+- test_postgres_farmer_integration.py: migrations 0001-0006 (farmer claim, onboarding)
+- test_postgres_password_integration.py: migrations 0001-0004 (password storage) + 0001-0010 (CAS migration)
+- test_postgres_recovery_integration.py: migrations 0001-0005 (password reset)
+- test_postgres_onboarding_integration.py: migrations 0001-0006 (onboarding)
+- test_postgres_partner_integration.py: migrations 0001-0007 (partner applications)
+- test_postgres_admin_integration.py: migrations 0001-0008 (admin provisioning)
+
+Plot cluster (port 55435) — 1 test function:
+- test_postgres_plot_integration.py: migrations 0001-0009 (plots, RLS, concurrency)
+
 **Exact PowerShell commands** (run each block sequentially; owner must approve before
 initializing or starting clusters):
 
