@@ -381,6 +381,17 @@ Phase 1 was authorized on 2026-11-27. Its API shell is recorded as a completed s
 | Completion date | 2026-12-02 |
 | Status | **COMPLETED — implemented and tested; pending commit/push** |
 
+### D2-04 — Phase 1 password hash safety hardening
+
+| Field | Record |
+|-------|--------|
+| Name | Password hash safety hardening — DoS and downgrade attack prevention |
+| Description | Hardened password verification to reject attacker-controlled scrypt parameters before expensive computation, prevent hash downgrade during rehash, and avoid overwriting concurrent password changes. |
+| Implementation details | **DoS prevention**: `verify_password` restricts accepted scrypt parameters to explicitly supported sets (current 2^14/8/1 and legacy 2^13/8/1). Unsupported parameter values (e.g., attacker-chosen huge N) are rejected before any scrypt computation. Salt (16 bytes) and digest (32 bytes) lengths validated before computation. **No downgrade**: `needs_rehash` returns False for stronger or equal hashes (higher/equal N,r,p), never downgrading. **Concurrent safety**: rehash-on-login re-reads the hash before `replace_internal` and skips if changed, preventing overwrite of concurrent password reset/change. **Files modified**: `backend/app/passwords.py`, `backend/app/auth.py`, `backend/tests/test_password_login.py` |
+| Testing results | `python -m pytest backend/tests -q`: **154 passed, 9 skipped, 0 failed** (verified 2026-12-02). 6 new regression tests added. `python -m compileall -q backend` passed. `git diff --check` passed. |
+| Completion date | 2026-12-02 |
+| Status | **COMPLETED — implemented and tested; committed locally as d903c5e, not pushed** |
+
 ## Blocked decisions
 
 These are decisions, not a claim that all development is blocked. Safe foundation work can proceed after Phase 1 approval while choices unrelated to it are resolved.

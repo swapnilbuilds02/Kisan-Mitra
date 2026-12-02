@@ -136,6 +136,6 @@ Use OWASP ASVS, AISVS, MASVS, NIST SSDF, and other appropriate engineering stand
 
 ## Test baseline
 
-- `python -m pytest backend/tests -q` → **150 passed, 9 skipped (guarded PostgreSQL), 0 failed** (local, 2026-12-02)
+- `python -m pytest backend/tests -q` → **154 passed, 9 skipped (guarded PostgreSQL), 0 failed** (local, 2026-12-02)
 - PostgreSQL integration tests: NOT executed (no PostgreSQL server running; server exists at port 55432, psycopg 3.3.9 installed)
 - Frontend builds: NOT executed (npm registry reachable, node_modules exist, builds not yet run)

@@ -345,10 +345,32 @@ Implemented under owner authorization for scoped Phase 1 security improvements:
 5. **Remaining findings (Task F):**
    - CSRF cookie, CORS, OTP role policy, rate limits all confirmed as intentional design decisions — no code changes
 
-### 7.4 Issue Triaging Guidance (Updated)
+### 7.4 D2-04 Password Hash Safety Hardening (2026-12-02)
+
+Hardened password verification against DoS and downgrade attacks:
+
+1. **DoS prevention**: `verify_password` restricts accepted scrypt parameters to explicitly supported sets (current `2^14/8/1` and legacy `2^13/8/1`). Unsupported parameter values (e.g., attacker-chosen huge N) are rejected before any expensive scrypt computation. Salt length (16 bytes) and digest length (32 bytes) are validated before computation.
+
+2. **No hash downgrade**: `needs_rehash` returns `False` for stronger or equal hashes (higher/equal N,r,p). Stronger hashes are never downgraded to current parameters.
+
+3. **Concurrent rehash safety**: Rehash-on-login re-reads the stored hash before calling `replace_internal`. If the hash changed (concurrent password reset or change), rehash is skipped and retried on next login.
+
+4. **Benchmark results** (this system, Python 3.12, hashlib.scrypt via OpenSSL):
+   - N=2^12 (r=8, p=1): ~15ms
+   - N=2^13 (r=8, p=1): ~30ms
+   - N=2^14 (r=8, p=1, current): ~69ms
+   - N=2^15 (r=8, p=1): fails — `[digital envelope routines] memory limit exceeded` (OpenSSL maxmem constraint, not just RAM)
+   - N=2^14 is the maximum practical parameter on this deployment environment.
+
+Files modified: `backend/app/passwords.py`, `backend/app/auth.py`, `backend/tests/test_password_login.py`.
+Git commit: d903c5e (local, not pushed).
+Test results: 154 passed, 9 skipped, 0 failed.
+
+### 7.5 Issue Triaging Guidance (Updated)
 
 - **P0 security issues** (ISS-SEC-001 to ISS-SEC-005): Must be resolved before any farmer-facing feature is enabled or any production deployment.
 - **Verification blockers** (ISS-VER-001 to ISS-VER-003): Must be resolved before Phase 1 gate closure.
 - **AI gating** (ISS-AI-001 to ISS-AI-003): `KM-AIRT-001` must be complete before any external AI call is enabled in any environment.
 - **D2-02 audit findings**: All 12 findings validated. High-severity items are production configuration blockers (not vulnerabilities) requiring owner decisions, not code changes.
 - **D2-03 remediation**: Password rehash-on-login and file-based key loading implemented and tested.
+- **D2-04 remediation**: Password hash safety hardening implemented and tested (DoS prevention, no downgrade, concurrent safety).

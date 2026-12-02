@@ -34,8 +34,19 @@
 - Password security: `verify_password` accepts any valid scrypt hash; added `needs_rehash()` and `rehash_password()`; rehash-on-login in `AuthWorkflow.login_password`; backward compatible with existing hashes
 - RSA/JWT security: Added `JWT_PRIVATE_KEY_PATH` env var for file-based private key provisioning; fail-closed on missing/unreadable key file
 - No production keys generated or committed
-- Regression tests added: `test_needs_rehash_*`, `test_rehash_password_*`, `test_rehash_on_login_updates_outdated_hash`, `test_environment_keyring_loads_private_key_from_file`, `test_environment_keyring_rejects_missing_key_file`
+- Regression tests added
 - Files modified: `backend/app/passwords.py`, `backend/app/auth.py`, `backend/tests/test_password_login.py`, `backend/tests/test_rs256_tokens.py`
+- Git commit: 37dc08c (local, not pushed)
+
+**D2-04 — Phase 1 password hash safety hardening** (completed 2026-12-02): Hardened password verification against DoS and downgrade attacks:
+- Restricted `verify_password` to explicitly supported scrypt parameter sets (current 2^14/8/1, legacy 2^13/8/1); rejects attacker-chosen N before expensive computation
+- Fixed `needs_rehash` to never downgrade stronger hashes (higher/equal N,r,p)
+- Validates salt length (16 bytes) and digest length (32 bytes) before scrypt
+- Added read-compare before rehash-on-login to prevent overwriting concurrent password reset/change
+- Added 6 regression tests
+- Files modified: `backend/app/passwords.py`, `backend/app/auth.py`, `backend/tests/test_password_login.py`
+- Git commit: d903c5e (local, not pushed)
+- Test results: 154 passed, 9 skipped, 0 failed
 
 **Previous: P2-PLOT-001 — Stage 2A Farmer plots and weather context** (source implemented 2026-11-27)
 
@@ -62,6 +73,7 @@ Key files: `backend/app/main.py` (plot routes), `backend/app/plots.py`, `backend
 | Files modified | `backend/app/passwords.py`, `backend/app/auth.py`, `backend/tests/test_password_login.py`, `backend/tests/test_rs256_tokens.py` |
 | Test results | 150 passed, 9 skipped, 0 failed (verified 2026-12-02) |
 | Code changes pending | None — all D2-03 changes complete and tested |
+| Git commit | 37dc08c fix(security): D2-03 Phase 1 password rehash-on-login and file-based JWT key loading (local only, not pushed) |
 
 **Next approved task:** Phase 1 gate closure — PostgreSQL/RLS/concurrency verification on live database (ENV-DB-001), frontend builds, OTP delivery consent, Git commit and push.
 
@@ -168,7 +180,7 @@ Key files: `backend/app/main.py` (plot routes), `backend/app/plots.py`, `backend
 
 | Check | Result |
 |-------|--------|
-| `python -m pytest backend/tests -q` | 141 passed, 9 skipped (guarded PostgreSQL), 0 failed (local, 2026-12-01) `[VERIFIED]` |
+| `python -m pytest backend/tests -q` | 154 passed, 9 skipped (guarded PostgreSQL), 0 failed (local, 2026-12-02) `[VERIFIED]` |
 | `python -m compileall -q backend` | Passed `[VERIFIED]` |
 | `git diff --check` | Passed `[VERIFIED]` |
 | PostgreSQL integration tests | 9 skipped — no server running at last check; PostgreSQL 16 on port 55432 and psycopg 3.3.9 installed `[VERIFIED — not run]` |
