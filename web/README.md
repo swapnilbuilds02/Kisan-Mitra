@@ -1,7 +1,38 @@
-# Owner website authentication source
+# Owner/Admin Web application
 
-The existing Next.js site now has an Owner sign-in page and protected application-review shell. Browser requests use same-origin route handlers; `AUTH_API_URL` is server-only. Access and refresh credentials are kept in `HttpOnly`, `SameSite=Strict` cookies with `Secure` in production. Mutations require a same-origin request plus a CSRF cookie/header. The server checks the backend session and Admin role before returning private data. Partner decisions require a five-minute, password-verified proof bound to the current Admin session. No public Admin registration or production Owner credential is created.
+Independent, secure administrative application for Kisan Mitra AI.
 
-Copy `.env.example` to `.env.local`, set a local or HTTPS `AUTH_API_URL`, then run from `web/`: `npm install`, `npm run typecheck`, and `npm run build`. Use HTTPS and a trusted host/proxy in production. The website contains a small in-process refresh coordinator; multi-instance and cross-tab refresh races need a shared coordination design and browser testing before production. No real partner data or deployment was used here.
+- Framework: Next.js 16 (App Router), React 19
+- Routes: `/` (redirects to `/admin`), `/admin` (protected dashboard), `/login` (admin auth)
+- API: `/api/auth/[action]`, `/api/admin` (server-side proxy to the backend)
+- No public marketing pages. Admin routes are protected by `proxy.ts` and server-side session checks.
 
-Local verification on 2026-11-27 could not install packages because npm registry HTTPS returned `EACCES`. `npm run typecheck` could not find `tsc`, and `npm run build` could not find `next`. The site is **source-implemented but unbuilt and unverified in a browser**.
+## Development
+
+```sh
+cd web
+npm install
+npm run dev      # http://localhost:3001
+```
+
+## Production build
+
+```sh
+npm run build
+npm run start    # http://localhost:3001
+```
+
+## Configuration
+
+Copy `.env.example` to `.env.local` and set the server-only backend URL:
+
+```sh
+AUTH_API_URL=http://localhost:8000
+```
+
+`AUTH_API_URL` must be HTTPS outside localhost. Browser requests use same-origin route handlers;
+`AUTH_API_URL` is server-only. Access and refresh credentials are kept in `HttpOnly`,
+`SameSite=Strict` cookies with `Secure` in production. Mutations require a same-origin request plus a
+CSRF cookie/header. The server checks the backend session and Admin role before returning private
+data. Partner decisions require a five-minute, password-verified proof bound to the current Admin
+session. No public Admin registration or production Owner credential is created.

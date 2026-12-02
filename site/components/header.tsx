@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@/components/button";
+
+const adminUrl = (process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:3001").replace(/\/$/, "");
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -54,12 +55,12 @@ export default function Header() {
                 <span>EN</span>
                 <span className="text-agricultural-green">Mr</span>
               </div>
-              <Link
-                href="/login"
+              <a
+                href={`${adminUrl}/login`}
                 className="px-4 py-2.5 text-sm font-semibold text-white bg-deep-forest rounded-xl hover:bg-[#0e3528] transition-colors shadow-lg hover:shadow-glow"
               >
                 Owner Console
-              </Link>
+              </a>
             </div>
           </nav>
 
@@ -94,13 +95,13 @@ export default function Header() {
                 <span className="text-agricultural-green">Mr</span>
               </div>
             </div>
-            <Link
-              href="/login"
+            <a
+              href={`${adminUrl}/login`}
               onClick={() => setMenuOpen(false)}
               className="block px-6 py-4 text-sm font-semibold text-white bg-deep-forest rounded-xl hover:bg-[#0e3528] transition-colors text-center shadow-lg hover:shadow-glow"
             >
               Owner Console
-            </Link>
+            </a>
           </div>
         )}
       </div>
