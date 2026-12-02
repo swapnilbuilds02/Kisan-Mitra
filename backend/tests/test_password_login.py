@@ -1,5 +1,8 @@
 """Shared password login security and regression checks."""
 
+import base64
+import hashlib
+import secrets
 from uuid import uuid4
 
 import pytest
@@ -7,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from backend.app.identity import AccountState, Actor, Role
 from backend.app.main import create_app
-from backend.app.passwords import hash_password, verify_password
+from backend.app.passwords import hash_password, verify_password, needs_rehash, rehash_password
 from backend.tests.key_material import token_service
 from backend.tests.test_auth_workflow import FakeIdentity, FakeOtp, FakeSessions
 
@@ -93,3 +96,79 @@ def test_invalid_unknown_and_rate_limited_login_are_generic():
 def test_otp_farmer_regression():
     client, _, _, _, _ = client_for()
     assert client.post('/api/v1/auth/otp/verify', json={'mobile': MOBILE, 'code': '123456'}).status_code == 200
+
+
+def test_needs_rehash_false_for_current_params():
+    encoded = hash_password(PASSWORD)
+    assert not needs_rehash(encoded)
+    assert not needs_rehash(None)
+
+
+def test_needs_rehash_true_for_old_params():
+    # Hash with non-current N value
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(PASSWORD.encode('utf-8'), salt=salt, n=2**13, r=8, p=1, dklen=32)
+    old_hash = 'scrypt$8192$8$1$' + base64.b64encode(salt).decode('ascii') + '$' + base64.b64encode(digest).decode('ascii')
+    assert needs_rehash(old_hash)
+    assert needs_rehash('not-a-valid-hash')
+
+
+def test_rehash_password_returns_current_params():
+    encoded = hash_password(PASSWORD)
+    new_hash = rehash_password(PASSWORD, encoded)
+    assert new_hash is not None
+    assert new_hash != encoded
+    assert not needs_rehash(new_hash)
+    assert verify_password(PASSWORD, new_hash)
+    assert not verify_password('WrongHorse1234', new_hash)
+
+
+def test_rehash_password_upgrades_old_params():
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(PASSWORD.encode('utf-8'), salt=salt, n=2**13, r=8, p=1, dklen=32)
+    old_hash = 'scrypt$8192$8$1$' + base64.b64encode(salt).decode('ascii') + '$' + base64.b64encode(digest).decode('ascii')
+    assert needs_rehash(old_hash)
+    assert verify_password(PASSWORD, old_hash)  # Old hash still verifies with its own params
+    new_hash = rehash_password(PASSWORD, old_hash)
+    assert new_hash is not None
+    assert not needs_rehash(new_hash)
+    assert verify_password(PASSWORD, new_hash)
+
+
+def test_rehash_password_returns_none_for_wrong_password():
+    encoded = hash_password(PASSWORD)
+    assert rehash_password('WrongHorse1234', encoded) is None
+    assert rehash_password(PASSWORD, None) is None
+
+
+def test_rehash_on_login_updates_outdated_hash():
+    class RehashCredentials(Credentials):
+        def __init__(self, identity):
+            super().__init__(identity)
+            self.rehashed = False
+
+        def replace_internal(self, subject, password):
+            self.rehashed = True
+            self.encoded = hash_password(password)
+            return True
+
+    identity = FakeIdentity(Actor(uuid4(), Role.FARMER, AccountState.ACTIVE))
+    creds = RehashCredentials(identity)
+    sessions = PasswordSessions()
+    tokens = token_service()
+    client = TestClient(create_app(identity_store=identity, credential_store=creds,
+        otp_provider=FakeOtp(), session_store=sessions, token_service=tokens))
+
+    # Current hash — no rehash needed
+    result = client.post('/api/v1/auth/password/login', json={'mobile_number': '+91'+MOBILE, 'password': PASSWORD})
+    assert result.status_code == 200
+    assert creds.rehashed is False
+
+    # Old-format hash that still verifies — rehash should be triggered
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(PASSWORD.encode('utf-8'), salt=salt, n=2**13, r=8, p=1, dklen=32)
+    creds.encoded = 'scrypt$8192$8$1$' + base64.b64encode(salt).decode('ascii') + '$' + base64.b64encode(digest).decode('ascii')
+    result = client.post('/api/v1/auth/password/login', json={'mobile_number': '+91'+MOBILE, 'password': PASSWORD})
+    assert result.status_code == 200
+    assert creds.rehashed is True
+    assert not needs_rehash(creds.encoded)

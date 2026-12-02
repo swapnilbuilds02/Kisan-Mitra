@@ -110,13 +110,13 @@
 
 ### ISS-VER-001 — PostgreSQL migrations/RLS/concurrency unverified [VERIFIED]
 
-**Description:** All nine migrations (0001–0009) are prepared as SQL files but none have been executed on a real PostgreSQL database. Nine guarded integration tests are skipped because no PostgreSQL server, `psycopg` driver, or localhost:5432 is available.
+**Description:** All nine migrations (0001–0009) are prepared as SQL files but none have been executed on a real PostgreSQL database. Nine guarded integration tests are skipped because no PostgreSQL server was available at the time of the last local run (post-2026-12-01 environment check found PostgreSQL 16 on port 55432 and psycopg 3.3.9 installed). The `postgres_test_guard.py` safety check has been restored to strict behavior: it only allows truly disposable databases marked with `KISAN_MITRA_DISPOSABLE_TEST_ONLY` comment, with `km_test_*` name, localhost only, and no other non-template databases. The CI workflow (`.github/workflows/backend-foundation.yml`) now uses two isolated PostgreSQL clusters — port 5432 for Admin tests (migrations 0001-0008) and port 5433 for Plot tests (migrations 0001-0009) — instead of sequential execution on a shared cluster. Three unit tests in `test_postgres_test_guard.py` verify the strict guard behavior (141 passed, 9 skipped, 0 failed).
 
-**Impact:** Schema validity, constraint behavior, RLS enforcement, apply/rollback, and concurrency under the restricted `km_api` role are unproven.
+**Impact:** Schema validity, constraint behavior, RLS enforcement, apply/rollback, and concurrency under the restricted `km_api` role are unproven on a live database.
 
-**Required remediation:** Provision a dedicated disposable PostgreSQL 16 instance; set `KM_ALLOW_DISPOSABLE_DB_TESTS=YES` and `KM_TEST_DATABASE_URL`; run the guarded `test_postgres_*.py` files. See `docs/PHASE1_AUTH_DB_VERIFICATION.md`.
+**Required remediation:** Start two isolated PostgreSQL 16 clusters — Admin cluster on port 55432, Plot cluster on port 55433 — each with a dedicated `km_test_*` database marked `KISAN_MITRA_DISPOSABLE_TEST_ONLY`. Set `KM_ALLOW_DISPOSABLE_DB_TESTS=YES` and `KM_TEST_DATABASE_URL` for each cluster, then run the nine guarded `test_postgres_*.py` files. Admin tests run on the Admin cluster; Plot tests run on the Plot cluster. Never use port 5432. Do not delete `postmaster.pid` or existing data.
 
-**Status:** Blocker ENV-DB-001.
+**Status:** Blocker ENV-DB-001 (no server was running at last check; start required). Guard unit tests pass.
 
 ---
 
@@ -283,9 +283,72 @@
 
 ---
 
-## 8. Issue Triaging Guidance
+## 7. D2-02 Phase 1 Security Audit — Validated Findings (2026-12-02)
+
+All 12 reported findings were re-validated against source code. Corrected classifications distinguish confirmed vulnerabilities, production configuration blockers, intentional design decisions, and potential risks. No code changes were made during D2-02.
+
+### 7.1 Corrected Classifications
+
+| ID | Classification | File:Line | Summary | Disposition |
+|----|---------------|-----------|---------|-------------|
+| ISS-SEC-D2-01 | Not a vulnerability | `backend/app/passwords.py:8-10` | Scrypt N=2^14 at ~76ms is acceptable for this deployment environment; N=2^15 exceeds available memory. Hash format encodes parameters for future upgrades. | Acceptable parameter — no change needed |
+| ISS-SEC-D2-02 | Production config blocker | `backend/app/auth.py:53-61`; `postgres_auth.py:96-130` | No live OTP sender configured; `UnavailableOtpProvider` raises on all operations. Code fails closed correctly. | Requires approved SMS sender (DEC-CONSENT-001, owner decision) |
+| ISS-SEC-D2-03 | Production readiness gap | `backend/app/auth.py:91-111`; `key_material.py` | RSA key management supports env-var loading (`JWT_PRIVATE_KEY_PEM`). File-based loading added via `JWT_PRIVATE_KEY_PATH` (D2-03). No production keys committed. | Remediated in D2-03 |
+| ISS-SEC-D2-04 | Intentional design decision | `backend/migrations/0009_farmer_plots.up.sql:37-155` | `km_api` has no table privileges; SECURITY DEFINER functions with explicit ownership checks are the correct pattern for restricted app role. Not end-to-end RLS, but not a vulnerability. | Documented — no change |
+| ISS-SEC-D2-05 | Intentional design decision | `backend/migrations/0001_identity_foundation.up.sql:76-100` | `lookup_actor`/`lookup_actor_by_mobile` are SECURITY DEFINER with explicit `search_path` and `row_security=off`. Same rationale as ISS-SEC-D2-04. | Documented — no change |
+| ISS-SEC-D2-06 | Potential risk | `backend/app/services/ai_router.py:183-185` | Vision cache lookup precedes usage/disable check. Helper not wired to production routes. | Documented — address before AI activation |
+| ISS-SEC-D2-07 | Potential risk | `backend/app/services/ai_router.py:280-319` | Guardrail is prompt-only + escalation phrase check. Helper not wired to production routes. | Documented — address before AI activation |
+| ISS-SEC-D2-08 | Potential risk | `backend/app/services/usage_monitor.py:143-161` | Usage limits are in-memory, non-atomic. Helper not wired to production routes. | Documented — Phase 2 dependency |
+| ISS-SEC-D2-09 | Acceptable Phase 1 | `backend/migrations/0004_password_credentials.up.sql:20-48` | Password login rate limit: 5 attempts per 15 minutes per mobile and IP. Progressive lockout is a hardening consideration. | Acceptable for Phase 1 |
+| ISS-SEC-D2-10 | Intentional design decision | `backend/app/auth.py:209-213` | OTP login only allows ACTIVE FARMER role. Registration and pending account claims use the onboarding flow. This is by design. | Documented — no change |
+| ISS-SEC-D2-11 | Intentional design decision | `web/lib/server-auth.ts:35` | CSRF cookie `httpOnly: false` is required for JavaScript to read the token for the X-CSRF-Token header. `secure` flag set in production. | Documented — no change |
+| ISS-SEC-D2-12 | Intentional design decision | `backend/app/main.py` | No CORS middleware. Next.js is server-side rendered; mobile uses direct API calls. No browser cross-origin needs. | Documented — no change |
+
+### 7.2 Potential Risks / Unverified Assumptions (D2-02)
+
+| ID | Classification | File:Line | Summary |
+|----|---------------|-----------|---------|
+| ISS-RSK-D2-01 | Potential risk | `backend/migrations/0002_auth_state.up.sql:150-181` | OTP rate limit: 3 requests/hour per mobile and IP; shared IP (NAT) could cause one user to block others behind same IP |
+| ISS-RSK-D2-02 | Potential risk | `backend/migrations/0008_admin_identity.up.sql:24-56` | Admin auth limits: max 3 password / 2 OTP attempts per 15min/1hr; no permanent lockout, attacker can retry after window reset |
+| ISS-RSK-D2-03 | Potential risk | `backend/app/auth.py:225-260` | `login_password` checks `partner_status` and `admin_active` via separate DB calls; mitigated by SQL-level recheck in `create_password_session` |
+| ISS-RSK-D2-04 | Potential risk | `backend/migrations/0001_identity_foundation.up.sql:6` | Guard rejects pre-existing `km_api` role, but migration 0001 creates `km_api` — guard must be checked BEFORE migrations |
+| ISS-RSK-D2-05 | Potential risk | `backend/app/services/usage_monitor.py:136-138` | `_ist_today()` depends on host system clock accuracy for IST boundary |
+| ISS-RSK-D2-06 | Potential risk | `backend/app/main.py:884-904` | Admin reauth endpoint does not invalidate the old access token after issuing reauth token; both remain valid |
+| ISS-RSK-D2-07 | Potential risk | `backend/app/migrations/*` | Migration `down.sql` files not reviewed for reversibility; no migration restore/disaster recovery test |
+| ISS-RSK-D2-08 | Potential risk | `backend/tests/test_postgres_test_guard.py` | Guard unit tests use fake drivers; no integration test against real PostgreSQL due to missing server (ENV-DB-001) |
+
+### 7.3 D2-03 Security Remediation (2026-12-02)
+
+Implemented under owner authorization for scoped Phase 1 security improvements:
+
+1. **Password security (Task B):**
+   - `verify_password` now accepts any valid scrypt hash (not just current params), enabling verification of legacy hashes
+   - Added `needs_rehash(encoded)` to detect hashes with outdated parameters
+   - Added `rehash_password(password, encoded)` to verify + rehash under current parameters
+   - Rehash-on-login: after successful password verification in `AuthWorkflow.login_password`, outdated hashes are automatically rehashed via `credentials.replace_internal()`
+   - Existing password hashes remain valid (backward compatible)
+   - No existing farmer, partner, or admin credentials are invalidated
+
+2. **RSA/JWT security (Task C):**
+   - Added `JWT_PRIVATE_KEY_PATH` environment variable support to `TokenService.from_environment()` for file-based private key provisioning
+   - Falls back to `JWT_PRIVATE_KEY_PEM` if path is not set
+   - Missing or unreadable key file returns `None` (fail-closed)
+   - No production keys generated or committed; test keys remain in-memory only
+
+3. **PostgreSQL authorization (Task D):**
+   - Documented SECURITY DEFINER functions as intentional design decision — no code changes
+
+4. **OTP production readiness (Task E):**
+   - Documented existing `OtpSender` protocol abstraction — no code changes needed
+   - `UnavailableOtpProvider` fails closed correctly
+
+5. **Remaining findings (Task F):**
+   - CSRF cookie, CORS, OTP role policy, rate limits all confirmed as intentional design decisions — no code changes
+
+### 7.4 Issue Triaging Guidance (Updated)
 
 - **P0 security issues** (ISS-SEC-001 to ISS-SEC-005): Must be resolved before any farmer-facing feature is enabled or any production deployment.
 - **Verification blockers** (ISS-VER-001 to ISS-VER-003): Must be resolved before Phase 1 gate closure.
 - **AI gating** (ISS-AI-001 to ISS-AI-003): `KM-AIRT-001` must be complete before any external AI call is enabled in any environment.
-- **Git blockers** (ISS-GIT-001 to ISS-GIT-003): Must be resolved before work can be persisted and synchronized.
+- **D2-02 audit findings**: All 12 findings validated. High-severity items are production configuration blockers (not vulnerabilities) requiring owner decisions, not code changes.
+- **D2-03 remediation**: Password rehash-on-login and file-based key loading implemented and tested.

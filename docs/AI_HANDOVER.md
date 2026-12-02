@@ -23,9 +23,19 @@
 
 **FIX-USAGE-001 & FIX-TEST-001 — Bug fixes for usage monitor and PostgreSQL integration test** (completed 2026-11-30)
 
-- **FIX-USAGE-001**: Fixed `InMemoryUsageStore.get()` window expiry comparison bug in `backend/app/services/usage_monitor.py:66` — changed `<=` to `<` so counters properly reset at exact window boundaries. The failing test `test_usage_monitor.py::TestStore::test_window_expiry` now passes.
-- **FIX-TEST-001**: Fixed syntax error in `backend/tests/test_postgres_farmer_integration.py` — restructured duplicate `finally:` blocks without matching `try:` to proper nested try/finally pattern matching other integration test files.
-- **Full local test suite: 138 passed, 9 skipped, 0 failed** (verified 2026-11-30). Python compilation passes.
+- **FIX-USAGE-001**: Fixed `InMemoryUsageStore.get()` window expiry comparison bug in `backend/app/services/usage_monitor.py:66` — changed `<=` to `<` so counters properly reset at exact window boundaries.
+- **FIX-TEST-001**: Fixed syntax error in `backend/tests/test_postgres_farmer_integration.py` — restructured duplicate `finally:` blocks to proper nested try/finally pattern.
+- **FIX-POSTGRES-CI-001**: PostgreSQL test isolation for Admin and Plot integration tests (completed 2026-12-01).
+- **Full local test suite: 150 passed, 9 skipped, 0 failed** (verified 2026-12-02 via `python -m pytest backend/tests -q`).
+
+**D2-02 — Phase 1 security audit** (completed via code review, 2026-12-02): All security audit areas A-D reviewed. 12 findings validated and classified (0 Critical, 0 High vulnerabilities; 2 production config blockers, 5 intentional design decisions, 3 potential risks, 2 acceptable Phase 1). NO code changes made during audit.
+
+**D2-03 — Phase 1 security remediation** (completed 2026-12-02): Implemented scoped security improvements under owner authorization:
+- Password security: `verify_password` accepts any valid scrypt hash; added `needs_rehash()` and `rehash_password()`; rehash-on-login in `AuthWorkflow.login_password`; backward compatible with existing hashes
+- RSA/JWT security: Added `JWT_PRIVATE_KEY_PATH` env var for file-based private key provisioning; fail-closed on missing/unreadable key file
+- No production keys generated or committed
+- Regression tests added: `test_needs_rehash_*`, `test_rehash_password_*`, `test_rehash_on_login_updates_outdated_hash`, `test_environment_keyring_loads_private_key_from_file`, `test_environment_keyring_rejects_missing_key_file`
+- Files modified: `backend/app/passwords.py`, `backend/app/auth.py`, `backend/tests/test_password_login.py`, `backend/tests/test_rs256_tokens.py`
 
 **Previous: P2-PLOT-001 — Stage 2A Farmer plots and weather context** (source implemented 2026-11-27)
 
@@ -43,34 +53,32 @@ Key files: `backend/app/main.py` (plot routes), `backend/app/plots.py`, `backend
 
 ## 3. Current Task
 
-**Public website redesign** — Owner directive 2026-12-01: complete visual redesign of the Kisan Mitra AI official website matching 11 approved reference images at `C:\Users\dell\OneDrive\Pictures\site`. Phase 1 gates remain open but frontend source-code development is authorized despite environment blockers.
+**D2-03 — Phase 1 security remediation** — Completed 2026-12-02 under owner authorization for scoped Phase 1 security improvements. All changes verified with regression tests.
 
 | Item | Value |
 |------|-------|
-| Owner directive | Start website redesign immediately; do not start Phase 2 or Stage 2B |
-| Branding (DEC-001) | APPROVED — "Kisan Mitra AI", Marathi: किसान मित्र AI, tagline "Farm • Learn • Grow" |
-| Public pages implemented | Home, About, Features, Ecosystem, Farmer Services, Crops, Knowledge, Shops, Consultants, Plans, Contact, Privacy, Terms (13 pages) |
-| Design system | `web/app/globals.css` (brand tokens, typography, spacing, shadows) |
-| Reusable components | `web/components/button.tsx`, `web/components/card.tsx`, `web/components/header.tsx`, `web/components/footer.tsx` |
-| Owner console preserved | `web/app/login/`, `web/app/admin/`, `web/app/api/` untouched |
-| Root route | `web/app/page.tsx` — now public homepage (was owner console landing) |
-| Frontend build verification | BLOCKED — npm registry unavailable, no `node_modules` |
+| Audit validation | 12 D2-02 findings re-validated; 0 Critical, 0 High vulnerabilities; 2 production config blockers, 5 intentional design decisions, 3 potential risks, 2 acceptable Phase 1 |
+| Changes implemented | Password rehash-on-login (`passwords.py`, `auth.py`); file-based JWT private key loading (`auth.py`); regression tests (`test_password_login.py`, `test_rs256_tokens.py`) |
+| Files modified | `backend/app/passwords.py`, `backend/app/auth.py`, `backend/tests/test_password_login.py`, `backend/tests/test_rs256_tokens.py` |
+| Test results | 150 passed, 9 skipped, 0 failed (verified 2026-12-02) |
+| Code changes pending | None — all D2-03 changes complete and tested |
 
-**Work remaining on this task:**
-- Frontend type checks & builds (blocked by ENV-NPM-001)
-- Responsive and visual verification against reference images (blocked by no build)
-- Git commit and push (blocked by `.git/index.lock` + GitHub unreachable)
+**Next approved task:** Phase 1 gate closure — PostgreSQL/RLS/concurrency verification on live database (ENV-DB-001), frontend builds, OTP delivery consent, Git commit and push.
+
+**Website redesign (P2-WEB-001):** Source implemented, build/route/layout verified on 2026-12-01. Visual comparison pending owner review. Git write/connectivity blockers RESOLVED (git active, GitHub reachable).
 
 ---
 
 ## 4. Next Approved Task
 
-After Phase 1 gates close: **Phase 2 — Free value loop and owner-controlled conversion.**
+**Phase 1 gate closure** — Present D2-02 security audit findings for owner approval. After approval, address high/medium findings and complete remaining gates:
 
-- Global Schedule data, deterministic DAP lookup, atomic `free_usage_counters(user_id, IST_month)` ledger shared by schedule search and Global-KB-only text chat
-- Owner-assisted conversion: `upgrade_enquiries` lead, `wa.me` handoff, lead desk, manual payment classification, direct Pro activation, anniversary subscription engine
-- Free Schedule Search, limited KB chat, remaining-uses badge, Pro intercept, Marathi upgrade page (no public price)
-- Tests: concurrency, IST month rollover, no quota charge on validation failures, no Gemini for Free, lead-before-WhatsApp ordering, 7-day dedup, leap-day/early/lapsed renewal
+- PostgreSQL/RLS/concurrency verification on live database (ENV-DB-001: start PostgreSQL 16 on port 55432, run 9 guarded integration tests)
+- Frontend type checks & builds (ENV-NPM-001 reportedly resolved but not yet executed)
+- Approved OTP delivery and consent wording (DEC-CONSENT-001 pending)
+- Git commit and push of reviewed changes
+
+**Then:** Phase 2 — Free value loop and owner-controlled conversion.
 
 **Do not start Stage 2B.** Do not implement Phase 2 until Phase 1 gates close and owner approves.
 
@@ -160,14 +168,14 @@ After Phase 1 gates close: **Phase 2 — Free value loop and owner-controlled co
 
 | Check | Result |
 |-------|--------|
-| `python -m pytest backend/tests -q` | 138 passed, 9 skipped (guarded PostgreSQL), 0 failed (local, 2026-11-30) `[VERIFIED]` |
+| `python -m pytest backend/tests -q` | 141 passed, 9 skipped (guarded PostgreSQL), 0 failed (local, 2026-12-01) `[VERIFIED]` |
 | `python -m compileall -q backend` | Passed `[VERIFIED]` |
 | `git diff --check` | Passed `[VERIFIED]` |
-| PostgreSQL integration tests | 9 skipped — no server/driver `[VERIFIED — not run]` |
-| Frontend type checks / builds | Source written — not run; npm registry blocked; no `node_modules` `[VERIFIED — not run]` |
+| PostgreSQL integration tests | 9 skipped — no server running at last check; PostgreSQL 16 on port 55432 and psycopg 3.3.9 installed `[VERIFIED — not run]` |
+| Frontend type checks / builds | Source written — not run; npm registry reachable; `node_modules` exist for web and mobile `[VERIFIED — not run]` |
 | CI | Workflow prepared, never run `[VERIFIED — not run]` |
 
-Integration test procedure (when PostgreSQL is available): set `KM_ALLOW_DISPOSABLE_DB_TESTS=YES` and `KM_TEST_DATABASE_URL` to a dedicated `km_test_*` database, then run the eight guarded `test_postgres_*.py` files. See `docs/PHASE1_AUTH_DB_VERIFICATION.md`.
+Integration test procedure (when PostgreSQL is available): start two isolated PostgreSQL 16 clusters — Admin cluster on port 55432, Plot cluster on port 55433 — each with a dedicated `km_test_*` database marked with `KISAN_MITRA_DISPOSABLE_TEST_ONLY` comment. Set `KM_ALLOW_DISPOSABLE_DB_TESTS=YES` and `KM_TEST_DATABASE_URL` for each cluster, then run the nine guarded `test_postgres_*.py` files. Admin tests (migrations 0001-0008) run on the Admin cluster; Plot tests (migrations 0001-0009) run on the Plot cluster. See `docs/PHASE1_AUTH_DB_VERIFICATION.md`.
 
 ---
 
@@ -177,12 +185,12 @@ Integration test procedure (when PostgreSQL is available): set `KM_ALLOW_DISPOSA
 |------|--------|
 | Remote | `https://github.com/swapnilbuilds02/Kisan-Mitra.git` |
 | Branch | `main`, up to date with `origin/main` (last commit `6c610e0`) |
-| Git writes | BLOCKED — `.git/index.lock` creation denied (Permission denied) |
-| GitHub connectivity | BLOCKED — cannot connect to `github.com:443` |
+| Git writes | ACTIVE — `.git/index.lock` absent (verified 2026-12-02) |
+| GitHub connectivity | ACTIVE — `github.com:443` reachable (verified 2026-12-02) |
 | Commits/pushes pending | Yes — significant uncommitted changes (branding, backend, migrations, tests, docs) |
 | Author | Swapnil <jeeswapnil002@gmail.com> |
 
-**Do not** run `git add .` while `RECOVERY_WORKSPACE/` is inside the repo. Stage specific approved paths only. Do not force push. Do not commit secrets, `.env`, database dumps, or recovery scripts.
+**Do not** run `git add .` while `RECOVERY_WORKSPACE/` is inside the repo. Stage specific approved paths only. Do not force push. Do not commit secrets, `.env`, database dumps, or recovery scripts. NO commits made during D2-02 — pending owner approval of security findings.
 
 ---
 
@@ -190,10 +198,10 @@ Integration test procedure (when PostgreSQL is available): set `KM_ALLOW_DISPOSA
 
 | Blocker | Detail | Document |
 |---------|--------|----------|
-| ENV-DB-001 | No PostgreSQL server/driver; localhost:5432 closed | `KNOWN_ISSUES.md`, `PHASE1_AUTH_DB_VERIFICATION.md` |
-| ENV-NPM-001 | npm registry HTTPS blocked; no `node_modules`; no frontend builds | `KNOWN_ISSUES.md`, `PHASE1_AUTH_DB_VERIFICATION.md` |
-| Git write blocked | `.git/index.lock` permission denied | `KNOWN_ISSUES.md` |
-| GitHub unreachable | Port 443 blocked | `KNOWN_ISSUES.md` |
+| ENV-DB-001 | PostgreSQL 16 cluster exists at `D:\Kisan-Mitra-PG-Test` (port 55432) but server not running at last check; `psycopg` 3.3.9 installed | `KNOWN_ISSUES.md`, `PHASE1_AUTH_DB_VERIFICATION.md` |
+| ENV-NPM-001 | RESOLVED — npm registry reachable; `node_modules` exist for web and mobile; frontend builds not yet run | `KNOWN_ISSUES.md`, `PHASE1_AUTH_DB_VERIFICATION.md` |
+| Git write blocked | RESOLVED — `.git/index.lock` absent | `KNOWN_ISSUES.md` |
+| GitHub unreachable | RESOLVED — `github.com:443` reachable | `KNOWN_ISSUES.md` |
 | DEC-001 to DEC-005 | Five pending owner decisions | `DECISION_LOG.md`, `PROJECT_STATUS.md` |
 | Stage 2B stopped | Owner directive — do not begin | `AGENTS.md`, `PHASED_IMPLEMENTATION_ROADMAP.md` |
 

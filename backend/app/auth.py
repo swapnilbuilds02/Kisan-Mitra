@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 from .identity import AccountState, Actor, IdentityStore, Role
 from .identity import normalize_mobile
-from .passwords import verify_password
+from .passwords import needs_rehash, rehash_password, verify_password
 
 ISSUER = "https://api.kisanmitra.in"
 AUDIENCE = "kisan-mitra-clients"
@@ -114,6 +114,14 @@ class TokenService:
     def from_environment(cls) -> "TokenService | None":
         import os
         private = os.getenv("JWT_PRIVATE_KEY_PEM", "")
+        if not private:
+            key_path = os.getenv("JWT_PRIVATE_KEY_PATH", "")
+            if key_path:
+                try:
+                    with open(key_path, "r", encoding="utf-8") as key_file:
+                        private = key_file.read()
+                except (OSError, UnicodeError):
+                    return None
         public_json = os.getenv("JWT_PUBLIC_KEYS_JSON", "")
         kid = os.getenv("JWT_ACTIVE_KID", "")
         if not private or not public_json or not kid:
@@ -234,6 +242,13 @@ class AuthWorkflow:
         # Compute a real scrypt digest even for unknown accounts to narrow timing differences.
         if not verify_password(password, encoded):
             raise AuthenticationError('INVALID_CREDENTIALS')
+        # Rehash with current parameters if the stored hash uses outdated parameters.
+        # Rehash failure must not block login.
+        if needs_rehash(encoded) and hasattr(credentials, 'replace_internal'):
+            try:
+                credentials.replace_internal(actor.id, password)
+            except Exception:
+                pass
         if actor is None or actor.state not in (AccountState.ACTIVE, AccountState.PENDING_APPROVAL):
             raise AuthenticationError('INVALID_CREDENTIALS')
         # Database session creation repeats these checks under an identity row lock.

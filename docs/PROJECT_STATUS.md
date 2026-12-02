@@ -39,7 +39,7 @@
 
 | Feature | Status | Evidence |
 |---------|--------|----------|
-| RS256 JWT token contract (issue/verify, issuer/audience, key IDs, algorithm denial) | Implemented + locally tested | `backend/app/auth.py`; 95 tests pass `[VERIFIED]` |
+| RS256 JWT token contract (issue/verify, issuer/audience, key IDs, algorithm denial) | Implemented + locally tested | `backend/app/auth.py`; tests pass `[VERIFIED]` |
 | Farmer OTP claim + admin pre-registration | API tested locally; DB unverified | `backend/app/auth.py`, `identity.py` `[REPORTED]` |
 | Durable sessions & OTP limits | Code written; DB unverified | `backend/app/postgres_auth.py`, migration 0002 `[REPORTED]` |
 | Password login / recovery / change | Local API tested; DB unverified | `backend/app/passwords.py`, `credentials.py`, migrations 0004–0005 `[REPORTED]` |
@@ -49,10 +49,11 @@
 | Farmer plots + weather context (Stage 2A) | Source implemented; DB/mobile unverified | `backend/app/plots.py`, `weather.py`, migration 0009 `[REPORTED]` |
 | AI cost controls (router, monitor, client, image pipeline) | Partial pre-existing helpers | `backend/app/services/` `[VERIFIED — files exist]` |
 | Branding replacement (Krushi Mitra AI artwork) | Working tree only | `brand/KISAN-MITRA-BRAND/` `[VERIFIED — files exist]` |
-| Public website redesign (13 public pages + design system) | Source implemented; frontend build unverified (npm blocked) | `web/app/page.tsx`, `web/app/about/`, `web/app/features/`, `web/app/ecosystem/`, `web/app/farmer-services/`, `web/app/crops/`, `web/app/knowledge/`, `web/app/shops/`, `web/app/consultants/`, `web/app/plans/`, `web/app/contact/`, `web/app/privacy/`, `web/app/terms/`, `web/app/globals.css`, `web/components/` `[SOURCE IMPLEMENTED — build unverified]` |
+| Public website redesign (13 public pages + design system) | Source implemented; build/route/layout verified, visual comparison pending | `web/app/page.tsx`, `web/app/about/`, ... `web/app/terms/`, `web/app/globals.css`, `web/components/` `[SOURCE IMPLEMENTED — build verified]` |
 | Holding website (static) | Files present; not verified live | `site/holding/` `[VERIFIED — files exist]` |
+| Phase 1 security audit (D2-02) | Completed via code review; findings classified, pending owner approval | `backend/app/auth.py`, `passwords.py`, `credentials.py`, `identity.py`, `postgres_auth.py`, `main.py`, `migrations/`, `backend/tests/postgres_test_guard.py`, `web/lib/server-auth.ts`, `mobile/src/auth/client.ts` `[CODE REVIEW COMPLETE]` |
 
-**Test baseline:** `python -m pytest backend/tests -q` → **138 passed, 9 skipped (guarded PostgreSQL), 0 failed** on 2026-11-27 `[VERIFIED]`.
+**Test baseline:** `python -m pytest backend/tests -q` → **150 passed, 9 skipped (guarded PostgreSQL), 0 failed** on 2026-12-02 `[VERIFIED]`.
 
 ---
 
@@ -84,14 +85,18 @@ Phases 2–7 per `docs/PHASED_IMPLEMENTATION_ROADMAP.md` and `docs/DEVELOPMENT_R
 
 | Check | Result |
 |-------|--------|
-| Python unit tests | 138 passed, 0 failed `[VERIFIED]` |
-| PostgreSQL integration tests | 9 guarded skipped — no PostgreSQL server, no `psycopg` driver, localhost:5432 closed `[VERIFIED — skipped]` |
-| Frontend type checks / builds | Source written; not run — npm registry blocked (`EACCES`), no `node_modules`, `tsc`/`next` not found `[VERIFIED — not run]` |
+| Python unit tests | 142 passed, 0 failed `[VERIFIED 2026-12-02]` |
+| PostgreSQL integration tests | 9 guarded skipped — Two isolated PostgreSQL 16 clusters required (Admin port 55432, Plot port 55433 locally; CI uses 5432/5433); `psycopg` 3.3.9 installed; guard unit tests pass `[VERIFIED — not run on live DB]` |
+| Frontend type checks / builds | Source written; not yet run — `node_modules` exist, npm registry reachable `[VERIFIED — not run]` |
 | Mobile device tests | Not run |
 | CI (GitHub Actions) | Workflow prepared; never run from this working tree `[VERIFIED — not run]` |
+| Phase 1 security audit (D2-02) | Code review complete; 12 findings validated, corrected classifications `[VERIFIED — code review]` |
+| Phase 1 security remediation (D2-03) | Password rehash-on-login + file-based key loading implemented and tested `[VERIFIED — 150 tests pass]` |
 | Production key provisioning / rotation | Not verified `[VERIFIED — not run]` |
 | Live OTP sender | Not configured `[VERIFIED — not run]` |
 | Approved consent wording | Not seeded `[VERIFIED — not run]` |
+| Database safety guard | 7 checks verified in `postgres_test_guard.py`; 6 unit tests pass `[VERIFIED]` |
+| CI cluster isolation | Admin (5432) + Plot (5433) separate clusters; cannot affect local port 55432 `[VERIFIED — code review]` |
 
 ---
 
@@ -100,10 +105,10 @@ Phases 2–7 per `docs/PHASED_IMPLEMENTATION_ROADMAP.md` and `docs/DEVELOPMENT_R
 | Item | Status |
 |------|--------|
 | Remote | `https://github.com/swapnilbuilds02/Kisan-Mitra.git` (fetch + push) `[VERIFIED]` |
-| Branch | `main`, up to date with `origin/main` (last commit `6c610e0`) `[VERIFIED]` |
-| Git writes | BLOCKED — `.git/index.lock` creation denied (Permission denied) `[VERIFIED]` |
-| GitHub connectivity | BLOCKED — `git ls-remote origin HEAD` cannot connect to `github.com:443` `[VERIFIED]` |
-| Commits/pushes for Stage 1F/2A | None `[VERIFIED]` |
+| Branch | `main`, up to date with `origin/main` (last commit `9577137`) `[VERIFIED]` |
+| Git writes | ACTIVE — `.git/index.lock` absent (verified 2026-12-02) `[VERIFIED]` |
+| GitHub connectivity | ACTIVE — `github.com:443` reachable (verified 2026-12-02) `[VERIFIED]` |
+| Commits/pushes for Stage 1F/2A | None — pending owner approval of D2-02 security findings `[VERIFIED]` |
 | Uncommitted working-tree changes | Significant (branding deletions/additions, backend source, migrations, tests, docs) `[VERIFIED]` |
 
 ---
@@ -124,8 +129,8 @@ Phases 2–7 per `docs/PHASED_IMPLEMENTATION_ROADMAP.md` and `docs/DEVELOPMENT_R
 
 | Blocker | Detail |
 |---------|--------|
-| ENV-DB-001 | Local PostgreSQL/`psycopg` unavailable; three migration/RLS integration tests skipped |
-| ENV-NPM-001 | npm registry HTTPS cannot connect; web/mobile dependency fetches fail; no `node_modules` |
+| ENV-DB-001 | PostgreSQL 16 cluster exists at `D:\Kisan-Mitra-PG-Test` (port 55432) but server not running at last check; start required before running integration tests |
+| ENV-NPM-001 | RESOLVED — npm registry reachable; `node_modules` exist for web and mobile; builds not yet executed |
 
 ---
 

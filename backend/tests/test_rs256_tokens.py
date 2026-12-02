@@ -1,7 +1,9 @@
 """RS256 contract tests with RSA keys generated only in memory."""
 
-from datetime import datetime, timedelta, timezone
 import json
+import os
+import tempfile
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import jwt
@@ -93,3 +95,24 @@ def test_environment_keyring_loads_without_files(monkeypatch):
     loaded = TokenService.from_environment()
     assert loaded is not None
     assert loaded.decode_access(loaded.issue_access(uuid4(), uuid4())).user_id
+
+
+def test_environment_keyring_loads_private_key_from_file(monkeypatch, tmp_path):
+    private, public = key_pair("test-v1")
+    key_file = tmp_path / "private.pem"
+    key_file.write_text(private, encoding="utf-8")
+    monkeypatch.delenv("JWT_PRIVATE_KEY_PEM", raising=False)
+    monkeypatch.setenv("JWT_PRIVATE_KEY_PATH", str(key_file))
+    monkeypatch.setenv("JWT_PUBLIC_KEYS_JSON", json.dumps({"test-v1": public}))
+    monkeypatch.setenv("JWT_ACTIVE_KID", "test-v1")
+    loaded = TokenService.from_environment()
+    assert loaded is not None
+    assert loaded.decode_access(loaded.issue_access(uuid4(), uuid4())).user_id
+
+
+def test_environment_keyring_rejects_missing_key_file(monkeypatch):
+    monkeypatch.delenv("JWT_PRIVATE_KEY_PEM", raising=False)
+    monkeypatch.setenv("JWT_PRIVATE_KEY_PATH", "/nonexistent/path/private.pem")
+    monkeypatch.setenv("JWT_PUBLIC_KEYS_JSON", json.dumps({"test-v1": "fake"}))
+    monkeypatch.setenv("JWT_ACTIVE_KID", "test-v1")
+    assert TokenService.from_environment() is None

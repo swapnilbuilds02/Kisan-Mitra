@@ -56,6 +56,44 @@ Three curated technical reference repositories are available for engineering kno
 9. Do not load the entire external reference collection into the model context for every task; consult only relevant resources.
 10. FreeLLMAPI is for personal experimentation only — not approved for production farmer-facing AI. Any adapter must be disabled by default (`FREELLAPI_ENABLED=false`).
 
+## Engineering Quality Objective (Permanent)
+
+The project owner's long-term objective is to achieve a **9.9/10 level of software engineering excellence** for Kisan Mitra. This rating must ultimately be supported by measurable engineering evidence, independent verification, and successful real-world farmer testing.
+
+**Mandate principles:**
+- Never introduce unnecessary complexity solely to improve a subjective rating.
+- Never fabricate test results, security guarantees, agricultural accuracy, or completion percentages.
+- Protect confidential project information from unapproved AI providers and external services.
+- Maintain backward compatibility where possible and preserve approved business policies.
+- The 9.9/10 rating applies to all present and future KISAN MITRA development agents.
+
+See `docs/ENGINEERING_QUALITY_SCORECARD.md`, `docs/QUALITY_GATES.md`, and `docs/INTEGRATION_ROADMAP.md` for the measurable framework supporting this objective.
+
+## Stage Entry Checklist (every development stage)
+
+1. Review the current architecture and implementation.
+2. Identify missing technologies and technical capabilities.
+3. Research suitable open-source resources, libraries, APIs, and engineering standards.
+4. Compare alternatives based on reliability, security, licensing, cost, scalability, and maintainability.
+5. Recommend integrations at the appropriate development stage.
+6. Identify risks, dependencies, and measurable acceptance criteria.
+7. Obtain owner approval before introducing significant architectural changes, paid services, or new external data processors.
+
+## Stage Exit Checklist (every development stage)
+
+1. Verify the implemented functionality using automated tests.
+2. Review security, privacy, performance, and data integrity.
+3. Conduct independent code review where practical.
+4. Record actual results and remaining limitations.
+5. Update the engineering quality scorecard (`docs/ENGINEERING_QUALITY_SCORECARD.md`).
+6. Update permanent project memory and architecture documentation.
+7. Recommend the next development stage and required integrations.
+8. Complete a reviewed Git commit and push when authorized, with repository privacy verified.
+
+## Verification References
+
+Use OWASP ASVS, AISVS, MASVS, NIST SSDF, and other appropriate engineering standards as verification references for security, privacy, and quality assessments.
+
 ## Strict development rules (never violate)
 
 - Always follow the approved roadmap (`docs/PHASED_IMPLEMENTATION_ROADMAP.md`).
@@ -90,14 +128,14 @@ Three curated technical reference repositories are available for engineering kno
 ## Current checkpoint (as of takeover review)
 
 - **Phase:** Phase 1 (Foundation and security skeleton) — IN PROGRESS, acceptance gates open
-- **Last completed task:** P2-PLOT-001 Stage 2A (source implemented, PostgreSQL/mobile verification pending)
+- **Last completed task:** D2-02 Phase 1 security audit (code review complete, findings classified, pending owner approval)
 - **Next approved task:** Phase 1 gate closure (PostgreSQL/RLS/concurrency verification, frontend builds, OTP delivery, consent, Git sync) — then Phase 2
 - **Stage 2B:** STOPPED — do not begin
-- **Git:** writes blocked in this workspace (`.git/index.lock` permission denied); GitHub connectivity blocked
+- **Git:** writes ACTIVE (`.git/index.lock` absent, verified 2026-12-02); GitHub connectivity ACTIVE (`github.com:443` reachable)
 - **Blocked owner decisions:** DEC-001 (product name), DEC-002 (Free medicine/article access), DEC-003 (delegated Admin powers), DEC-004 (subscription expiry rules), DEC-005 (Gemini tier/terms)
 
 ## Test baseline
 
-- `python -m pytest backend/tests -q` → 138 passed, 9 skipped (guarded PostgreSQL), 0 failed (local, 2026-11-27)
-- PostgreSQL integration tests: NOT executed (no PostgreSQL server/driver available)
-- Frontend builds: NOT executed (npm registry blocked, no node_modules)
+- `python -m pytest backend/tests -q` → **150 passed, 9 skipped (guarded PostgreSQL), 0 failed** (local, 2026-12-02)
+- PostgreSQL integration tests: NOT executed (no PostgreSQL server running; server exists at port 55432, psycopg 3.3.9 installed)
+- Frontend builds: NOT executed (npm registry reachable, node_modules exist, builds not yet run)

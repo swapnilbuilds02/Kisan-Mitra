@@ -256,6 +256,18 @@
 | Completion date | 2026-11-27 |
 | Status | **COMPLETED — documentation only; implementation awaits owner approval** |
 
+### FIX-POSTGRES-CI-001 — PostgreSQL test isolation for Admin and Plot integration tests
+
+| Field | Record |
+| --- | --- |
+| Name | Permanent test isolation fix for sequential Admin→Plot PostgreSQL integration test execution |
+| Description | The `postgres_test_guard.py` safety check rejected any cluster where the `km_api` role existed, preventing the Plot test from running on the same disposable database after the Admin test. Migration `0001` creates `km_api` (`CREATE ROLE km_api NOLOGIN`), so `km_api` existing after migration 0001 is expected, not a shared-cluster signal. |
+| Implementation details | Relaxed the `km_api` check in `backend/tests/postgres_test_guard.py`: `km_api` is now allowed when migration 0001 tables (`public.users`) exist; rejected only when `km_api` exists without migration 0001 tables (genuine shared-cluster signal). All other safety guards preserved: explicit opt-in, `km_test_*` database name, localhost-only host, disposable database comment marker, cluster isolation (only `postgres` + test database). Added 3 unit tests in `test_postgres_test_guard.py` covering: (1) km_api + users exists → allowed (Plot after Admin), (2) km_api + no users → rejected (shared cluster), (3) no km_api + no users → allowed (fresh cluster). |
+| Files modified | `backend/tests/postgres_test_guard.py`; `backend/tests/test_postgres_test_guard.py`; `docs/PHASE1_AUTH_DB_VERIFICATION.md`; `docs/KNOWN_ISSUES.md`; `docs/AI_HANDOVER.md`; `docs/PROJECT_STATUS.md`; `docs/TASK_COMPLETION_LOG.md` |
+| Testing results | `python -m pytest backend/tests -q`: **141 passed, 9 skipped (guarded PostgreSQL), 0 failed** (local, 2026-12-01). `python -m compileall -q backend` passed. `git diff --check` passed. PostgreSQL integration tests remain unexecuted on a live database (server not running at last check). |
+| Completion date | 2026-12-01 |
+| Status | **COMPLETED — guard fix and unit tests verified locally; database integration execution pending server start** |
+
 ## In-progress tasks
 
 ### P2-PLOT-001 — Stage 2A Farmer plots and weather foundation
@@ -344,6 +356,30 @@ Phase 1 was authorized on 2026-11-27. Its API shell is recorded as a completed s
 | `PHASE-5` | Approved knowledge, safety, and AI activation | Approval, consent, scoped KB, provider-tier checks and atomic quotas; no live AI before gates pass. | **PENDING** |
 | `PHASE-6` | Entity schedules, chat, medicine, weather, IVR | Earlier plot, relationship, knowledge, privacy, and subscription foundations. | **PENDING** |
 | `PHASE-7` | Release verification | End-to-end staging, device/UAT, security, deployment and owner sign-off. | **PENDING** |
+
+### D2-02 — Phase 1 security audit (code review)
+
+| Field | Record |
+|-------|--------|
+| Name | Phase 1 security audit — areas A (Authentication), B (Authorization), C (Database security), D (Application security) |
+| Description | Complete security audit of Phase 1 codebase. Interrupted previously when FreeLLMAPI returned HTTP 429 while reading `backend/tests/test_rs256_tokens.py`. Resumed via source code review (no live database available). |
+| Implementation details | Reviewed all backend auth modules (`auth.py`, `passwords.py`, `credentials.py`, `identity.py`, `postgres_auth.py`, `admin_provision.py`, `farmer_onboarding.py`, `partners.py`, `main.py`), all 9 migrations (`0001`–`0009`), test guard (`postgres_test_guard.py`), CI workflow, web server auth (`web/lib/server-auth.ts`), mobile auth client (`mobile/src/auth/client.ts`), and service modules (`usage_monitor.py`, `ai_router.py`). Classified 12 confirmed findings (0 Critical, 3 High, 4 Medium, 5 Low) and 8 potential risks/unverified assumptions. No code changes made — pending owner approval. |
+| Files modified | None (audit only). Documentation updated: `docs/AI_HANDOVER.md`, `docs/PROJECT_STATUS.md`, `docs/KNOWN_ISSUES.md`, `docs/TASK_COMPLETION_LOG.md`. |
+| Testing results | `python -m pytest backend/tests -q`: **142 passed, 9 skipped, 0 failed** (verified 2026-12-02). Guard unit tests in `test_postgres_test_guard.py` pass. Database integration tests not executed (no PostgreSQL server — ENV-DB-001). |
+| Completion date | 2026-12-02 |
+| Status | **COMPLETED — code review only; findings pending owner approval** |
+
+### D2-03 — Phase 1 security remediation
+
+| Field | Record |
+|-------|--------|
+| Name | Phase 1 security remediation — validated D2-02 findings and implemented scoped improvements |
+| Description | Re-validated all 12 D2-02 audit findings against source code; corrected classifications (0 Critical, 0 High vulnerabilities). Implemented password rehash-on-login and file-based JWT private key loading under owner authorization. |
+| Implementation details | **Password security**: `verify_password` now accepts any valid scrypt hash (enables legacy hash verification); added `needs_rehash()` and `rehash_password()`; rehash-on-login in `AuthWorkflow.login_password` automatically rehashes outdated hashes via `credentials.replace_internal()`; fully backward compatible — no existing credentials invalidated. **RSA/JWT security**: Added `JWT_PRIVATE_KEY_PATH` env var to `TokenService.from_environment()` for file-based private key provisioning; fail-closed on missing/unreadable key file. No production keys generated or committed. |
+| Files modified | `backend/app/passwords.py`, `backend/app/auth.py`, `backend/tests/test_password_login.py`, `backend/tests/test_rs256_tokens.py` |
+| Testing results | `python -m pytest backend/tests -q`: **150 passed, 9 skipped, 0 failed** (verified 2026-12-02). 8 new regression tests added. `python -m compileall -q backend` passed. `git diff --check` passed (no whitespace errors). |
+| Completion date | 2026-12-02 |
+| Status | **COMPLETED — implemented and tested; pending commit/push** |
 
 ## Blocked decisions
 
