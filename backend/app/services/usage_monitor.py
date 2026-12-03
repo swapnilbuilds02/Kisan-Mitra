@@ -63,7 +63,7 @@ class InMemoryUsageStore:
         now = time.monotonic()
         with self._lock:
             count, expires = self._counters.get(key, (0, 0.0))
-            return count if now <= expires else 0
+            return count if now < expires else 0
 
     def snapshot_keys(self, prefix: str) -> dict[str, int]:
         now = time.monotonic()

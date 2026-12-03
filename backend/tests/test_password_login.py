@@ -172,6 +172,37 @@ def test_rehash_on_login_updates_outdated_hash():
     assert not needs_rehash(creds.encoded)
 
 
+def test_legacy_login_creates_session_before_rehash():
+    class RehashCredentials(Credentials):
+        def compare_and_update_password_credential(self, subject, expected_hash, new_password):
+            assert self.encoded == expected_hash
+            self.encoded = hash_password(new_password)
+            return True
+
+    class HashCheckingSessions(PasswordSessions):
+        def __init__(self, credentials):
+            super().__init__()
+            self.credentials = credentials
+
+        def create_password(self, user_id, refresh_hash, ttl_seconds, credential_hash):
+            if credential_hash != self.credentials.encoded:
+                return None
+            return super().create_password(user_id, refresh_hash, ttl_seconds, credential_hash)
+
+    identity = FakeIdentity(Actor(uuid4(), Role.FARMER, AccountState.ACTIVE))
+    creds = RehashCredentials(identity)
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(PASSWORD.encode(), salt=salt, n=2**13, r=8, p=1, dklen=32)
+    creds.encoded = 'scrypt$8192$8$1$' + base64.b64encode(salt).decode() + '$' + base64.b64encode(digest).decode()
+    sessions = HashCheckingSessions(creds)
+    client = TestClient(create_app(identity_store=identity, credential_store=creds,
+                                  otp_provider=FakeOtp(), session_store=sessions, token_service=token_service()))
+    response = client.post('/api/v1/auth/password/login', json={'mobile_number': MOBILE, 'password': PASSWORD})
+    assert response.status_code == 200
+    assert not needs_rehash(creds.encoded)
+    assert sessions.records
+
+
 def test_verify_password_rejects_unsupported_scrypt_params():
     # Attacker-supplied huge N would cause excessive memory/CPU — must be
     # rejected before any expensive computation. Construct hash strings

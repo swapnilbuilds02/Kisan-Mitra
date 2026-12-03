@@ -1,7 +1,6 @@
 """Guarded disposable PostgreSQL plot migration, constraints and role checks.
 
-In CI this runs after the Admin test, which leaves migrations 0001-0008 in place.
-It can also run alone on a fresh, marked disposable database.
+Runs on a fresh, marked disposable database with all migrations 0001-0009 applied.
 """
 
 from pathlib import Path
@@ -21,9 +20,8 @@ def test_plot_migration_rls_constraints_and_concurrency():
     names = ('identity_foundation','auth_state','farmer_identity','password_credentials',
              'otp_recovery','farmer_onboarding','partner_applications','admin_identity')
     with psycopg.connect(dsn, autocommit=True) as connection, connection.cursor() as cursor:
-        if cursor.execute("SELECT to_regclass('public.users')").fetchone() == (None,):
-            for number, name in enumerate(names, 1):
-                cursor.execute((migrations/f'{number:04d}_{name}.up.sql').read_text(encoding='utf-8'))
+        for number, name in enumerate(names, 1):
+            cursor.execute((migrations/f'{number:04d}_{name}.up.sql').read_text(encoding='utf-8'))
         assert cursor.execute("SELECT to_regclass('public.farmer_plots')").fetchone() == (None,)
         cursor.execute((migrations/'0009_farmer_plots.up.sql').read_text(encoding='utf-8'))
         try:
@@ -71,3 +69,8 @@ def test_plot_migration_rls_constraints_and_concurrency():
         finally:
             cursor.execute('RESET ROLE')
             cursor.execute((migrations/'0009_farmer_plots.down.sql').read_text(encoding='utf-8'))
+            # Roll back 0008..0001 too: 0001 down drops km_api so later
+            # guarded tests in the same run start from a clean cluster.
+            for number in range(8, 0, -1):
+                name = names[number-1]
+                cursor.execute((migrations/f'{number:04d}_{name}.down.sql').read_text(encoding='utf-8'))

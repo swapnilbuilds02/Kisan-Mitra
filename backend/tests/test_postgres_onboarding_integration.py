@@ -34,7 +34,7 @@ def test_onboarding_migration_and_atomic_claim():
                 profile = dict(full_name='Farmer Test',preferred_language='mr',village='Village',
                     taluka='Taluka',district='District',state='Maharashtra',pincode='411001',
                     consent_document_id='dev-service',consent_version='dev-1')
-                adapter = PostgresFarmerOnboarding(PostgresIdentityStore(dsn))
+                adapter = PostgresFarmerOnboarding(PostgresIdentityStore(dsn), dsn)
                 with ThreadPoolExecutor(max_workers=2) as pool:
                     results = list(pool.map(lambda _: adapter.complete('d'*64, 'StrongPassword123', profile), range(2)))
                 assert sum(result is not None for result in results) == 1
