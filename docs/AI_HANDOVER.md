@@ -11,8 +11,8 @@
 - **Six guarded-test defects fixed (test harness only, no app/security changes):** admin test never rolled back (root cause of the initial 13-failure combined run); plot test rolled back only 0009; CAS test ran owner-only DDL while `SET ROLE km_api`; concurrent/cas/cross-user tests lacked or mis-scoped teardown; the cross-user assertion was corrected to the properties the DB can actually enforce (subject+hash scoping) with caller authorization documented as API-layer — disclosed in the closure report §F4.
 - **Frontend:** web `next build` + TypeScript pass; mobile `tsc --noEmit` pass. Native device build still not run (no device/SDK).
 - **Verification checklist:** all Phase 1 required items mapped with evidence in the closure report; Consultant override and admin-account suspension remain Phase 4/DEC-003 items.
-- **External blockers unchanged:** OTP/SMS provider, consent wording, production keys/database, port 3001, device testing, CI run (workflow runs on push — inspect the run after this checkpoint's push), DEC-001…DEC-005.
-- **Next approved development task:** inspect the CI run triggered by this push; then execute Phase 2 plan slices P2-1→P2-3 (crop/stage registry, planting date migration 0012, device pass) per `docs/plans/PHASE_2_IMPLEMENTATION_PLAN.md`. Stage 2B and RAG implementation remain stopped.
+- **External blockers remaining:** OTP/SMS provider, consent wording, production keys/database, port 3001, device testing, DEC-001…DEC-005. CI is **green**: run `47146023990` on `1d22b0c` passed all 4 jobs (`tests`, `postgres-integration`, `web-check`, `mobile-check`).
+- **Next approved development task:** execute Phase 2 plan slices P2-1→P2-3 (crop/stage registry, planting date migration 0012, device pass) per `docs/plans/PHASE_2_IMPLEMENTATION_PLAN.md`. Stage 2B and RAG implementation remain stopped.
 
 ### 2026-12-03 public site/admin web final verification
 

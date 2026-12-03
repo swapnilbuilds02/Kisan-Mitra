@@ -8,7 +8,7 @@
 
 **COMPLETE WITH EXTERNAL PRODUCTION BLOCKERS**
 
-Rationale: every Phase 1 gate that can be implemented and verified in this environment now passes with executed evidence — including all 14 guarded PostgreSQL integration tests, the full backend suite, web production build, mobile type check, prior-session live auth E2E and route audits. The remaining open items are external (SMS/OTP provider, production consent wording, production key/database provisioning, physical device, CI run, owner decisions DEC-001…DEC-005) or explicitly deferred by the approved roadmap (relationship engine → Phase 4). No critical implementation or security defect remains open.
+Rationale: every Phase 1 gate that can be implemented and verified in this environment now passes with executed evidence — including all 14 guarded PostgreSQL integration tests, the full backend suite, web production build, mobile type check, prior-session live auth E2E and route audits, and a green 4-job CI run on the pushed commit. The remaining open items are external (SMS/OTP provider, production consent wording, production key/database provisioning, physical device, owner decisions DEC-001…DEC-005) or explicitly deferred by the approved roadmap (relationship engine → Phase 4). No critical implementation or security defect remains open.
 
 ## Evidence summary
 
@@ -25,7 +25,7 @@ Rationale: every Phase 1 gate that can be implemented and verified in this envir
 | Live auth E2E (prior session) | 18/18 | Recorded in `docs/audits/SITE_WEB_FINAL_VERIFICATION.md`, checkpoint `e39fcf9` |
 | API route authorization audit (prior session) | 26/26 | Same checkpoint |
 | Production cookie flags (prior session) | `Secure`, `HttpOnly`, `SameSite=Strict` verified | Same checkpoint |
-| CI workflow | Prepared (4 jobs); runs on push — result pending post-push inspection | `.github/workflows/backend-foundation.yml` |
+| CI workflow | **4/4 jobs success** on `1d22b0c` (run `47146023990`: `tests`, `postgres-integration`, `web-check`, `mobile-check` all green, 2026-12-03) | `.github/workflows/backend-foundation.yml` |
 
 ## Previously skipped PostgreSQL tests — executed results
 
@@ -100,10 +100,10 @@ After these fixes the entire suite runs green in a single process on a single di
 3. **Production RSA key provisioning** and public-key publication/rotation rehearsal.
 4. **Production PostgreSQL provisioning** (migration-owner + `km_api`/`km_auth` login roles) — only disposable clusters were authorized and used.
 5. **Physical device / native build** for Expo (type check passed; no Android SDK/device in this environment).
-6. **CI result:** workflow runs on push; the run must be inspected post-push (jobs prepared, 4 jobs).
+6. **CI result — RESOLVED:** run `47146023990` on commit `1d22b0c` passed all four jobs (`tests`, `postgres-integration`, `web-check`, `mobile-check`).
 7. **Port 3001** occupied by unrelated FreeLLMAPI (admin web verified on 3101 instead).
 8. **Owner decisions DEC-001…DEC-005** (product name, free medicine/article access, delegated admin powers, subscription expiry, Gemini tier).
 
 ## Bottom line
 
-Phase 1's implementable acceptance gates are closed with executed, reproducible evidence: **177/177 backend tests green including all 14 database tests, web build green, mobile type check green, prior live E2E 18/18 and route audit 26/26**. Six guarded-test defects were found and fixed without touching application code or security policy. The classification stays **COMPLETE WITH EXTERNAL PRODUCTION BLOCKERS** until items 1–8 above are resolved by the owner or the production environment.
+Phase 1's implementable acceptance gates are closed with executed, reproducible evidence: **177/177 backend tests green including all 14 database tests, web build green, mobile type check green, CI 4/4 jobs green on `1d22b0c`, prior live E2E 18/18 and route audit 26/26**. Six guarded-test defects were found and fixed without touching application code or security policy. The classification stays **COMPLETE WITH EXTERNAL PRODUCTION BLOCKERS** until items 1–5 and 7–8 above are resolved by the owner or the production environment.

@@ -12,9 +12,9 @@
 | Phase | Phase 1 — Foundation and security skeleton `[LOCAL GATES CLOSED 2026-12-03 — COMPLETE WITH EXTERNAL PRODUCTION BLOCKERS, see docs/audits/PHASE_1_CLOSURE_REPORT.md]` |
 | Phase authorized | 2026-11-27 |
 | Source progress | ~86% (planning estimate, not an acceptance result) |
-| Acceptance gates | Local gates CLOSED 2026-12-03: all 14 guarded PostgreSQL tests executed (177 passed / 0 skipped), web build, mobile typecheck, live E2E 18/18 `[VERIFIED]`. External blockers OPEN: OTP delivery, consent wording, production keys/database, device build, CI run, port 3001, DEC-001…DEC-005 |
+| Acceptance gates | Local gates CLOSED 2026-12-03: all 14 guarded PostgreSQL tests executed (177 passed / 0 skipped), web build, mobile typecheck, live E2E 18/18 `[VERIFIED]`. CI GREEN on `1d22b0c` (run `47146023990`, 4/4 jobs) `[VERIFIED]`. External blockers OPEN: OTP delivery, consent wording, production keys/database, device build, port 3001, DEC-001…DEC-005 |
 | Last completed task | P1-CLOSE-015 Phase 1 closure audit + full PostgreSQL execution (2026-12-03) `[VERIFIED]` |
-| Next approved task | Inspect CI run from this push; then Phase 2 plan slices P2-1→P2-3 (crop/stage registry, planting date, device pass) per `docs/plans/PHASE_2_IMPLEMENTATION_PLAN.md` |
+| Next approved task | Phase 2 plan slices P2-1→P2-3 (crop/stage registry, planting date migration 0012, device pass) per `docs/plans/PHASE_2_IMPLEMENTATION_PLAN.md` |
 | Stage 2B | STOPPED — do not begin `[OWNER DIRECTIVE]` |
 | Overall project completion | ~22% by planned phase scope (planning estimate, not an acceptance result) `[REPORTED]` |
 
