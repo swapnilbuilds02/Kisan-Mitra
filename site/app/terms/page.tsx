@@ -1,6 +1,11 @@
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
+export const metadata = {
+  title: 'Terms and Conditions | Kisan Mitra AI',
+  description: 'Kisan Mitra AI terms and conditions. Draft pending owner and legal review.',
+};
+
 export default function TermsPage() {
   return (
     <main className="min-h-screen flex flex-col">
@@ -16,7 +21,7 @@ export default function TermsPage() {
           <span className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-agricultural-green/20 text-harvest-gold text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
             Kisan Mitra AI
           </span>
-          <h1 className="text-white font-extrabold text-4xl md\:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Terms and Conditions</h1>
+          <h1 className="text-white font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Terms and Conditions</h1>
           <p className="text-white/90 text-lg max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Please read these terms carefully before using Kisan Mitra AI.
           </p>
@@ -25,7 +30,7 @@ export default function TermsPage() {
 
       <section className="py-20 bg-white">
         <div className="container mx-auto px-6">
-          <div className="max-w-3xl mx-auto bg-warm-ivory border border-text-muted rounded-xl p-8 md\:p-12 animate-fade-in-up">
+          <div className="max-w-3xl mx-auto bg-warm-ivory border border-text-muted rounded-xl p-8 md:p-12 animate-fade-in-up">
             <h2 className="text-deep-charcoal font-bold text-2xl mb-6">Terms and Conditions</h2>
             <p className="text-text-muted text-sm mb-4">Last updated: December 2026</p>
             <div className="bg-warm-ivory border border-text-muted rounded-lg p-4 mb-6 text-sm text-text-muted">
@@ -56,7 +61,7 @@ export default function TermsPage() {
             </p>
             <h3 className="text-deep-charcoal font-bold text-lg mb-3">6. Contact Us</h3>
             <p className="text-text-muted text-sm leading-relaxed">
-              For questions about these Terms, contact us at support@kisanmitra.ai.
+              For questions about these Terms, use the official contact channels published on our Contact page.
             </p>
           </div>
         </div>

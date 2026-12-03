@@ -2,6 +2,11 @@ import Link from "next/link";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
+export const metadata = {
+  title: 'Agricultural Shops | Kisan Mitra AI',
+  description: 'Find agricultural input shops for seeds, fertilisers, equipment and more. Shop directory coming soon.',
+};
+
 export default function ShopsPage() {
   return (
     <main className="min-h-screen flex flex-col">
@@ -17,7 +22,7 @@ export default function ShopsPage() {
           <span className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-agricultural-green/20 text-harvest-gold text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
             Kisan Mitra AI
           </span>
-          <h1 className="text-white font-extrabold text-4xl md\:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Agricultural Shops</h1>
+          <h1 className="text-white font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Agricultural Shops</h1>
           <p className="text-white/90 text-lg max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Find trusted agricultural input shops near you. Seeds, fertilisers, equipment, and more. Shop directory coming soon.
           </p>

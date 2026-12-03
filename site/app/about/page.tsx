@@ -2,6 +2,11 @@ import Link from "next/link";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
+export const metadata = {
+  title: 'About Us | Kisan Mitra AI',
+  description: "Learn about Kisan Mitra AI's mission to give Indian farmers personalized crop guidance, weather updates and expert support.",
+};
+
 export default function AboutPage() {
   return (
     <main className="min-h-screen flex flex-col">
@@ -17,7 +22,7 @@ export default function AboutPage() {
           <span className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-agricultural-green/20 text-harvest-gold text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
             Kisan Mitra AI
           </span>
-          <h1 className="text-white font-extrabold text-4xl md\:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">About Kisan Mitra AI</h1>
+          <h1 className="text-white font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">About Kisan Mitra AI</h1>
           <p className="text-white/90 text-lg max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Kisan Mitra AI is an AI-powered farming intelligence platform built for Indian farmers. Our mission is to make expert agricultural guidance accessible to every farmer, helping them grow better crops, reduce costs, and make smarter decisions every season.
           </p>
@@ -47,7 +52,7 @@ export default function AboutPage() {
                 <div className="flex-shrink-0 w-12 h-12 bg-warm-ivory rounded-xl flex items-center justify-center text-deep-forest font-bold text-xl">3</div>
                 <div>
                   <h3 className="text-deep-charcoal font-bold text-xl mb-2">Trusted Partnerships</h3>
-                  <p className="text-text-muted leading-relaxed">We connect farmers with agricultural shops, certified consultants, and a supportive ecosystem to help them succeed.</p>
+                  <p className="text-text-muted leading-relaxed">We connect farmers with agricultural shops, agricultural consultants, and a supportive ecosystem to help them succeed.</p>
                 </div>
               </div>
             </div>
@@ -60,14 +65,14 @@ export default function AboutPage() {
           <div className="section-header">
             <h2 className="text-deep-charcoal font-extrabold text-3xl mb-6">Our Values</h2>
           </div>
-          <div className="grid md\:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             <div className="bg-white border border-text-muted rounded-xl p-8 animate-fade-in-up animate-delay-100">
               <h3 className="text-deep-charcoal font-bold text-lg mb-3">Transparency</h3>
               <p className="text-text-muted text-sm">Clear pricing, honest recommendations, and no hidden costs.</p>
             </div>
             <div className="bg-white border border-text-muted rounded-xl p-8 animate-fade-in-up animate-delay-200">
               <h3 className="text-deep-charcoal font-bold text-lg mb-3">Privacy</h3>
-              <p className="text-text-muted text-sm">Your farm data belongs to you. We never sell or share your information.</p>
+              <p className="text-text-muted text-sm">Your farm data belongs to you. Our Privacy Policy explains how we handle it.</p>
             </div>
             <div className="bg-white border border-text-muted rounded-xl p-8 animate-fade-in-up animate-delay-300">
               <h3 className="text-deep-charcoal font-bold text-lg mb-3">Sustainability</h3>

@@ -44,10 +44,10 @@ export default function Footer() {
             />
             <div className="flex flex-col">
               <span className="font-extrabold text-white tracking-tight text-lg">Kisan Mitra AI</span>
-              <span className="text-xs text-agricultural-green font-bold tracking-wider uppercase">Farm • Learn • Grow</span>
+              <span className="text-xs text-harvest-gold font-bold tracking-wider uppercase">Farm • Learn • Grow</span>
             </div>
           </div>
-          <p className="text-text-muted/70 text-sm max-w-xs md:max-w-none text-center md:text-right">
+          <p className="text-white/70 text-sm max-w-xs md:max-w-none text-center md:text-right">
             AI-powered farming intelligence for Indian farmers
           </p>
         </div>
@@ -61,7 +61,7 @@ export default function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-text-muted/90 text-sm hover:text-white transition-colors"
+                      className="text-white/80 text-sm hover:text-white transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -73,8 +73,8 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-agricultural-green/20 pt-8 text-center">
-          <p className="text-text-muted/60 text-xs">
-            © 2026 Kisan Mitra AI. All rights reserved. Draft for owner review.
+          <p className="text-white/50 text-xs">
+            © 2026 Kisan Mitra AI. All rights reserved.
           </p>
         </div>
       </div>

@@ -2,6 +2,11 @@ import Link from "next/link";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
+export const metadata = {
+  title: 'Subscription Plans | Kisan Mitra AI',
+  description: 'Kisan Mitra AI subscription plans for farmers, farmer groups and cooperatives. Free to start.',
+};
+
 export default function PlansPage() {
   const plans = [
     { name: "Free", price: "Free", description: "For farmers getting started", features: ["Basic plot management", "Weather alerts", "Crop advisory (limited)", "AI assistant chat (limited)"] },
@@ -23,7 +28,7 @@ export default function PlansPage() {
           <span className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-agricultural-green/20 text-harvest-gold text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
             Kisan Mitra AI
           </span>
-          <h1 className="text-white font-extrabold text-4xl md\:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Subscription Plans</h1>
+          <h1 className="text-white font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Subscription Plans</h1>
           <p className="text-white/90 text-lg max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Simple, transparent pricing for farmers. Start free and upgrade when you're ready. Pro and Enterprise pricing to be confirmed.
           </p>
@@ -32,7 +37,7 @@ export default function PlansPage() {
 
       <section className="py-20 bg-white">
         <div className="container mx-auto px-6">
-          <div className="grid md\:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {plans.map((plan) => (
               <div key={plan.name} className={`bg-white border border-text-muted rounded-xl p-8 ${plan.name === "Pro" ? "border-2 border-deep-forest shadow-lg" : ""} relative animate-fade-in-up`}>
                 {plan.name === "Pro" && (
@@ -52,11 +57,11 @@ export default function PlansPage() {
                   ))}
                 </ul>
                 <Link
-                  href="/login"
+                  href={plan.name === "Free" ? "/farmer-services" : "/contact"}
                   className={`w-full inline-flex items-center justify-center gap-3 px-6 py-3 font-bold rounded-lg text-center transition-all ${
                     plan.name === "Pro"
                       ? "bg-deep-forest text-white hover:bg-[#0e3528] shadow-lg hover:shadow-glow"
-                      : "bg-warm-ivory text-deep-charcoal hover:bg-[#e5eeed]"
+                      : "bg-warm-ivory text-deep-charcoal hover:bg-white"
                   }`}
                 >
                   {plan.name === "Free" ? "Get Started Free" : "Choose Plan"}

@@ -2,6 +2,11 @@ import Link from "next/link";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
+export const metadata = {
+  title: 'Features | Kisan Mitra AI',
+  description: 'Discover Kisan Mitra AI features: crop advisory, weather, planning, spray management and expert support.',
+};
+
 export default function FeaturesPage() {
   const features = [
     {
@@ -50,7 +55,7 @@ export default function FeaturesPage() {
           <span className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-agricultural-green/20 text-harvest-gold text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
             Kisan Mitra AI
           </span>
-          <h1 className="text-white font-extrabold text-4xl md\:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Features</h1>
+          <h1 className="text-white font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Features</h1>
           <p className="text-white/90 text-lg max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Everything you need to manage your farm smarter. From plot registration to harvest planning, Kisan Mitra AI puts intelligent farming tools in your hands.
           </p>
@@ -59,7 +64,7 @@ export default function FeaturesPage() {
 
       <section className="py-20 bg-white">
         <div className="container mx-auto px-6">
-          <div className="grid md\:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             {features.map((feature, idx) => (
               <div key={idx} className="feature-card card-premium p-8 animate-fade-in-up" style={{ animationDelay: `${idx * 100}ms` }}>
                 <div className="w-12 h-12 bg-deep-forest/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-deep-forest transition-colors">
@@ -79,7 +84,7 @@ export default function FeaturesPage() {
         <div className="container mx-auto px-6">
           <div className="max-w-2xl mx-auto text-center">
             <h2 className="text-deep-charcoal font-extrabold text-3xl mb-6">Ready to start?</h2>
-            <p className="text-text-muted text-lg mb-8">Join thousands of farmers using Kisan Mitra AI to grow better crops.</p>
+            <p className="text-text-muted text-lg mb-8">Join farmers using Kisan Mitra AI to grow better crops.</p>
             <Link href="/farmer-services" className="inline-flex items-center justify-center gap-3 px-9 py-4.5 bg-deep-forest text-white font-bold rounded-xl text-lg hover:bg-[#0e3528] transition-all shadow-lg hover:shadow-glow">
               Get Started
             </Link>

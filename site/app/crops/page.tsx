@@ -2,6 +2,11 @@ import Link from "next/link";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
+export const metadata = {
+  title: 'Supported Crops | Kisan Mitra AI',
+  description: 'Crop-specific advisory support for grapes, pomegranate, sugarcane, tomato, onion, soybean, cotton and more.',
+};
+
 export default function CropsPage() {
   return (
     <main className="min-h-screen flex flex-col">
@@ -17,7 +22,7 @@ export default function CropsPage() {
           <span className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-agricultural-green/20 text-harvest-gold text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
             Kisan Mitra AI
           </span>
-          <h1 className="text-white font-extrabold text-4xl md\:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Supported Crops</h1>
+          <h1 className="text-white font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Supported Crops</h1>
           <p className="text-white/90 text-lg max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Kisan Mitra AI supports crop-specific advisories for the major crops grown across India.
           </p>
@@ -29,7 +34,7 @@ export default function CropsPage() {
           <div className="section-header">
             <h2 className="text-deep-charcoal font-extrabold text-3xl mb-8">Crop-by-crop guidance</h2>
           </div>
-          <div className="grid md\:grid-cols-4 gap-4">
+          <div className="grid md:grid-cols-4 gap-4">
             {[
               { name: "Grapes", region: "Maharashtra, Karnataka, Tamil Nadu", season: "Year-round" },
               { name: "Cotton", region: "Gujarat, Maharashtra, Telangana", season: "Kharif (May–October)" },

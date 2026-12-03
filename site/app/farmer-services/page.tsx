@@ -2,6 +2,11 @@ import Link from "next/link";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
+export const metadata = {
+  title: 'Farmer Services | Kisan Mitra AI',
+  description: 'Personalized crop guidance, weather updates, operation planning and expert support for farmers.',
+};
+
 export default function FarmerServicesPage() {
   const services = [
     { title: "Farmer Dashboard", description: "Your central hub showing plot overview, weather alerts, pending tasks, and recent activity at a glance." },
@@ -32,7 +37,7 @@ export default function FarmerServicesPage() {
           <span className="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-agricultural-green/20 text-harvest-gold text-xs font-semibold tracking-wide uppercase mb-6 animate-fade-in animate-delay-100">
             Kisan Mitra AI
           </span>
-          <h1 className="text-white font-extrabold text-4xl md\:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Farmer Services</h1>
+          <h1 className="text-white font-extrabold text-4xl md:text-5xl mb-6 leading-tight animate-fade-in-up animate-delay-200">Farmer Services</h1>
           <p className="text-white/90 text-lg max-w-3xl mx-auto animate-fade-in-up animate-delay-300">
             Complete farming support platform designed for Indian farmers. All services are free to start.
           </p>
@@ -41,7 +46,7 @@ export default function FarmerServicesPage() {
 
       <section className="py-20 bg-white">
         <div className="container mx-auto px-6">
-          <div className="grid md\:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             {services.map((service, idx) => (
               <div key={idx} className="bg-warm-ivory border border-text-muted rounded-xl p-8 hover:shadow-md transition-shadow group animate-fade-in-up" style={{ animationDelay: `${idx * 80}ms` }}>
                 <div className="flex items-center gap-4 mb-4">
@@ -59,11 +64,11 @@ export default function FarmerServicesPage() {
 
       <section className="py-20 bg-warm-ivory">
         <div className="container mx-auto px-6">
-          <div className="bg-deep-forest rounded-xl p-8 md\:p-12 text-center animate-fade-in-up">
-            <h2 className="text-white font-bold text-3xl md\:text-4xl mb-4">Start farming smarter today</h2>
-            <p className="text-white/90 text-lg mb-8">Join thousands of farmers using Kisan Mitra AI.</p>
-            <Link href="/login" className="inline-flex items-center justify-center gap-3 px-9 py-4.5 bg-harvest-gold text-deep-charcoal font-bold rounded-xl text-lg hover:bg-[#b08f42] transition-all shadow-lg hover:shadow-glow">
-              Open Farmer Dashboard
+          <div className="bg-deep-forest rounded-xl p-8 md:p-12 text-center animate-fade-in-up">
+            <h2 className="text-white font-bold text-3xl md:text-4xl mb-4">Start farming smarter today</h2>
+            <p className="text-white/90 text-lg mb-8">Join farmers using Kisan Mitra AI.</p>
+            <Link href="/contact" className="inline-flex items-center justify-center gap-3 px-9 py-4.5 bg-harvest-gold text-deep-charcoal font-bold rounded-xl text-lg hover:bg-[#b08f42] transition-all shadow-lg hover:shadow-glow">
+              Contact Us to Get Started
             </Link>
           </div>
         </div>
