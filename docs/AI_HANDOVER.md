@@ -6,7 +6,7 @@
 
 ### 2026-12-03 public site/admin web final verification
 
-- **Commits pushed:** `e15c1d1` (read-only disposable PostgreSQL guard) and `1e73e35` (site/admin web cleanup and verification). Remote `origin/main` is at `1e73e35`.
+- **Commits pushed:** `e15c1d1` (read-only disposable PostgreSQL guard) and `1e73e35` (site/admin web cleanup and verification). This handover update is a follow-up docs commit on `origin/main`.
 - **Report:** `docs/audits/SITE_WEB_FINAL_VERIFICATION.md`; screenshots under `docs/audits/screenshots/`.
 - **Public site:** production build passed with 18 static entries and clean TypeScript. All 13 routes passed desktop and mobile audit (200, no overflow, one `h1`, unique titles, no broken images, no console/page/request errors). Header switches at the 1025 px `lg` breakpoint with no overlap. Mobile menu opens and contains all links.
 - **Admin web:** production build passed. Live auth E2E passed 18/18; production cookies verified `Secure`, `HttpOnly`, `SameSite=Strict`; unauthenticated `/admin` redirects to `/login`; public site `/admin` and `/login` return 404.
