@@ -12,6 +12,18 @@
 
 ## Completed tasks
 
+### SITE-WEB-FINAL-001 — Public site and admin web cleanup and verification
+
+| Field | Record |
+| --- | --- |
+| Name | Public site and admin web cleanup and verification |
+| Description | Finish responsive and content cleanup for the public Next.js site, re-verify the separated Owner/Admin web, and record evidence without inventing contact, legal, pricing, or agricultural content. |
+| Implementation details | Removed literal backslashes from responsive classes and completed the custom `sm`/`md`/`lg` utility layer, including border and list resets. Reworked the header, homepage, footer, metadata, link targets and contact/privacy/terms honesty pass. Added site deployment metadata (`robots`, `sitemap`, security headers, public assets) and removed Playwright from the admin web dependency set. Added a final verification report and responsive screenshots. |
+| Files modified | `site/app/*`, `site/components/header.tsx`, `site/components/footer.tsx`, `site/app/globals.css`, `site/app/robots.ts`, `site/app/sitemap.ts`, `site/next.config.ts`, `site/.env.example`, `site/public/*`; `web/package.json`, `web/package-lock.json`, `web/visual-verification/comparison/*`; `docs/audits/SITE_WEB_FINAL_VERIFICATION.md`; `docs/audits/screenshots/*`; `docs/AI_HANDOVER.md`; `docs/TASK_COMPLETION_LOG.md`. |
+| Testing results | Site build: 18 static entries, TypeScript clean. Admin web build: 6 routes, TypeScript clean. Route audit: 26/26 page loads passed (13 routes x desktop/mobile) with no overflow, one `h1`, unique titles, no broken images, and no console/page/request errors. Breakpoints 1024-1366 px passed. Live admin auth E2E: 18/18. Production cookies: `Secure`, `HttpOnly`, `SameSite=Strict`. Backend suite: 163 passed, 14 skipped, 0 failed; guard suite 8/8. |
+| Completion date | 2026-12-03 |
+| Status | **COMPLETED — code, responsive verification and local evidence; production launch remains blocked by owner content/legal/image/deployment decisions** |
+
 ### P1-PARTNER-014 — Stage 1D partner application and approval backend
 
 | Field | Record |

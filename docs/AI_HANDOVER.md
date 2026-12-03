@@ -1,8 +1,19 @@
 # Kisan Mitra — AI Handover
 
 **Purpose:** Sufficient information for another AI model to continue development without access to previous conversations.
-**Status:** Current as of bug fix recovery (2026-11-30).
+**Status:** Current as of public site/admin web verification (2026-12-03).
 **Mandatory:** The next model MUST read `AGENTS.md` and this file, then verify the checkpoint against actual source before making changes.
+
+### 2026-12-03 public site/admin web final verification
+
+- **Commits pushed:** `e15c1d1` (read-only disposable PostgreSQL guard) and `1e73e35` (site/admin web cleanup and verification). Remote `origin/main` is at `1e73e35`.
+- **Report:** `docs/audits/SITE_WEB_FINAL_VERIFICATION.md`; screenshots under `docs/audits/screenshots/`.
+- **Public site:** production build passed with 18 static entries and clean TypeScript. All 13 routes passed desktop and mobile audit (200, no overflow, one `h1`, unique titles, no broken images, no console/page/request errors). Header switches at the 1025 px `lg` breakpoint with no overlap. Mobile menu opens and contains all links.
+- **Admin web:** production build passed. Live auth E2E passed 18/18; production cookies verified `Secure`, `HttpOnly`, `SameSite=Strict`; unauthenticated `/admin` redirects to `/login`; public site `/admin` and `/login` return 404.
+- **Backend:** `python -m pytest backend/tests -q` -> 163 passed, 14 skipped, 0 failed. Read-only PostgreSQL guard tests 8/8.
+- **Open blockers:** owner-approved contact channels, privacy/terms legal approval, photographic image rights, pricing decisions, production admin URL, OTP delivery, deployment database, and port 3001 occupied by an unrelated process during local testing.
+- **Worktree:** extensive unrelated pre-existing backend, brand, site/holding and web changes remain uncommitted. Do not stage or overwrite them blindly.
+- **Next approved development task:** reconcile and close the remaining Phase 1 gates. Stage 2B and RAG implementation remain stopped; this checkpoint made no Phase 2 or RAG application changes.
 
 ---
 
