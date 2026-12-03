@@ -1,8 +1,18 @@
 # Kisan Mitra — AI Handover
 
 **Purpose:** Sufficient information for another AI model to continue development without access to previous conversations.
-**Status:** Current as of public site/admin web verification (2026-12-03).
+**Status:** Current as of Phase 1 closure audit and full PostgreSQL execution (2026-12-03).
 **Mandatory:** The next model MUST read `AGENTS.md` and this file, then verify the checkpoint against actual source before making changes.
+
+### 2026-12-03 Phase 1 closure audit + full PostgreSQL execution
+
+- **New reports:** `docs/audits/PHASE_1_CLOSURE_REPORT.md` (classification: **COMPLETE WITH EXTERNAL PRODUCTION BLOCKERS**) and `docs/plans/PHASE_2_IMPLEMENTATION_PLAN.md` (plots/weather, grapes first; plan only — no Phase 2 code).
+- **All 14 previously skipped guarded PostgreSQL tests executed and passed** on a fresh disposable PostgreSQL 16.16 cluster (local port 55432, marked `km_test_km`); full suite in one process: **177 passed, 0 skipped, 0 failed**; cluster left clean (0 roles, 0 tables) then removed. Without the database env the baseline is unchanged: **163 passed, 14 skipped**.
+- **Six guarded-test defects fixed (test harness only, no app/security changes):** admin test never rolled back (root cause of the initial 13-failure combined run); plot test rolled back only 0009; CAS test ran owner-only DDL while `SET ROLE km_api`; concurrent/cas/cross-user tests lacked or mis-scoped teardown; the cross-user assertion was corrected to the properties the DB can actually enforce (subject+hash scoping) with caller authorization documented as API-layer — disclosed in the closure report §F4.
+- **Frontend:** web `next build` + TypeScript pass; mobile `tsc --noEmit` pass. Native device build still not run (no device/SDK).
+- **Verification checklist:** all Phase 1 required items mapped with evidence in the closure report; Consultant override and admin-account suspension remain Phase 4/DEC-003 items.
+- **External blockers unchanged:** OTP/SMS provider, consent wording, production keys/database, port 3001, device testing, CI run (workflow runs on push — inspect the run after this checkpoint's push), DEC-001…DEC-005.
+- **Next approved development task:** inspect the CI run triggered by this push; then execute Phase 2 plan slices P2-1→P2-3 (crop/stage registry, planting date migration 0012, device pass) per `docs/plans/PHASE_2_IMPLEMENTATION_PLAN.md`. Stage 2B and RAG implementation remain stopped.
 
 ### 2026-12-03 public site/admin web final verification
 

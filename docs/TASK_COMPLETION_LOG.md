@@ -12,6 +12,18 @@
 
 ## Completed tasks
 
+### P1-CLOSE-015 — Phase 1 closure audit and full PostgreSQL execution
+
+| Field | Record |
+| --- | --- |
+| Name | Phase 1 closure audit, all guarded PostgreSQL tests executed, Phase 2 readiness plan |
+| Description | Audit Phase 1A–1F/admin/Phase 2A source against the roadmap, run every previously skipped backend test on disposable PostgreSQL, fix verified defects without weakening security, classify Phase 1, and produce the Phase 2 plan. |
+| Implementation details | Initialized a disposable PostgreSQL 16.16 cluster (local port 55432, marked `km_test_km`), executed all 14 guarded tests plus the full suite in one process (177 passed / 0 skipped), and confirmed clean cluster teardown. Fixed six guarded-test defects: admin test missing rollback, plot test partial rollback, CAS test executing owner-only DDL under `SET ROLE km_api`, concurrent and CAS tests missing/mis-scoped teardown, and a cross-user assertion that demanded a database-level caller-identity property the architecture cannot provide (corrected to subject+hash scoping with API-layer caller authorization documented; disclosed in the closure report). Ran web production build, web/mobile TypeScript checks, and backend compileall. Wrote the Phase 1 closure report with evidence-based classification and the Phase 2 plots/weather plan (grapes first). |
+| Files modified | `backend/tests/test_postgres_admin_integration.py`, `backend/tests/test_postgres_password_integration.py`, `backend/tests/test_postgres_plot_integration.py`, `docs/audits/PHASE_1_CLOSURE_REPORT.md`, `docs/plans/PHASE_2_IMPLEMENTATION_PLAN.md`, `docs/AI_HANDOVER.md`, `docs/TASK_COMPLETION_LOG.md`. Co-staged pre-existing coherent Phase 1 verification changes: `backend/migrations/0002_auth_state.down.sql`, `backend/migrations/0007_partner_applications.up.sql`, `backend/tests/test_password_login.py`, `backend/tests/test_postgres_farmer_integration.py`, `backend/tests/test_postgres_onboarding_integration.py`, `backend/app/services/usage_monitor.py`, `backend/README.md`, `.env.example`, `.github/workflows/backend-foundation.yml`. |
+| Testing results | With disposable PostgreSQL: **177 passed, 0 failed, 0 skipped** (all 14 guarded tests executed); cluster ended with 0 `km_*` roles and 0 application tables. Without database env: **163 passed, 14 skipped, 0 failed** (baseline unchanged). Guard tests 8/8. `python -m compileall -q backend` pass. Web `next build` + TypeScript pass. Mobile `tsc --noEmit` pass. Prior-session live auth E2E 18/18 and route audit 26/26 remain referenced evidence. |
+| Completion date | 2026-12-03 |
+| Status | **COMPLETED — worktree and local evidence; Phase 1 classified COMPLETE WITH EXTERNAL PRODUCTION BLOCKERS; CI run pending post-push inspection; no Phase 2 code started** |
+
 ### SITE-WEB-FINAL-001 — Public site and admin web cleanup and verification
 
 | Field | Record |
